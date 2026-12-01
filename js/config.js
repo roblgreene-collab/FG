@@ -19,6 +19,8 @@ const CONFIG = {
   infectedSpeedMult: 0.6,  // R8: infected townsfolk move slower
   musicEighth: 0.17,       // A3: seconds per eighth note at the calmest tier (lower = faster tune)
   musicVolume: 0.03,       // A3: overall music level (each part is scaled from this)
+  bossMusicEighth: 0.15,   // A14: seconds per eighth note in the Plague Doctor's theme
+  bossMusicLinger: 4,      // A14: seconds his theme keeps playing after he leaves the screen
   infectRadius: 7,         // R3: px distance that counts as touching
   stickDeadZone: 0.15,     // R11: joystick deflection ignored near the centre (0-1)
   stickFullAt: 0.6,        // R11: deflection that gives full speed (0-1)
@@ -64,7 +66,7 @@ const CONFIG = {
   boostCharges: 3,         // P4: dashes per purchase
   boostTime: 3,            // P4: seconds per dash
   boostMult: 1.6,          // P4: speed multiplier during a dash
-  bossNumber: 44,          // B4: swarm size needed to bite the Plague Doctor (smaller and he hunts it, H5)
+  bossNumber: 40,          // B4: swarm size needed to bite the Plague Doctor (smaller and he hunts it, H5)
   bossBites: 3,            // B5: bites to kill him
   bossBiteCost: 5,         // B5: rats lost to his cane with each bite
   bossBounty: 15,          // B5: rats gained when he is eaten
@@ -76,7 +78,7 @@ const CONFIG = {
   bossWalkSpeed: 30,       // B2: px/s walking to the sick
   bossKeepAway: 70,        // B1: px he tries to keep between himself and a big swarm
   cureRadius: 26,          // B2: px, reach of his cure
-  cureTime: 3.0,           // B2: seconds near him to cure a sick person (everyone in reach at once)
+  cureTime: 2.0,           // B2: seconds near him to cure a sick person (everyone in reach at once)
   bossThrowEvery: 4,       // B3: seconds between pomanders...
   bossThrowEveryPerBite: 0.8,// B5: ...this much sooner for each bite taken
   bossThrowRange: 110,     // B3: px, he throws at a swarm this close...

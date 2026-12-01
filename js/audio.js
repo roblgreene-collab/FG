@@ -50,9 +50,15 @@ const sfx = {
   clank() { if (REAL()) playBank('clank', { vol: 0.3 }); else OLD_SFX.clank(); },
   key() { if (REAL()) playBank('keys', { vol: 0.35 }); else OLD_SFX.key(); },
   sewer() { if (REAL()) playBank('splash', { vol: 0.4 }); else OLD_SFX.sewer(); },
-  bell() { [0, 0.42].forEach(at => { tone(1046, 1040, at, 1.1, 'sine', 0.07); tone(2490, 2480, at, 0.6, 'sine', 0.025); tone(3320, 3300, at, 0.3, 'sine', 0.012); }); }, // B6: the Doctor's hand bell
-  toss() { tone(260, 760, 0, 0.16, 'triangle', 0.04); },                                                                // B3: a pomander thrown
-  puff() { if (REAL()) playBank('splatter', { vol: 0.22, rate: 0.55 }); else tone(200, 60, 0, 0.3, 'sawtooth', 0.05); },  // B3: it bursts into smoke
+  // A15: the Plague Doctor (played only while he is on screen; see js/boss.js)
+  bell() { if (REAL()) playBank('handbell', { vol: 0.32 }); else [0, 0.42].forEach(at => { tone(1046, 1040, at, 1.1, 'sine', 0.07); tone(2490, 2480, at, 0.6, 'sine', 0.025); }); }, // B6
+  toss() { if (REAL()) { playBank('drGrunt', { vol: 0.4 }); playBank('whoosh', { vol: 0.3, at: 0.05 }); } else tone(260, 760, 0, 0.16, 'triangle', 0.04); }, // B3
+  puff() { if (REAL()) playBank('poof', { vol: 0.4 }); else tone(200, 60, 0, 0.3, 'sawtooth', 0.05); },                // B3
+  pant() { if (REAL()) playBank('pant', { vol: 0.3 }); else tone(300, 200, 0, 0.2, 'triangle', 0.02); },               // B4
+  drHurt() { if (REAL()) { playBank('drHurt', { vol: 0.5 }); playBank('chew', { vol: 0.3, at: 0.02 }); } else OLD_SFX.kill(); }, // B5
+  laugh() { if (REAL()) playBank('drLaugh', { vol: 0.45 }); else tone(120, 90, 0, 0.3, 'sawtooth', 0.04); },           // B1, H5
+  cane() { if (REAL()) playBank('cane', { vol: 0.12 }); },                                                              // B1
+  cure() { if (REAL()) playBank('cure', { vol: 0.1 }); else tone(1319, 2637, 0, 0.25, 'sine', 0.02); },                 // B2
   blast() { if (REAL()) { playBank('splatter', { vol: 0.45 }); playBank('cry', { vol: 0.28, at: 0.35 }); playBank('cry', { vol: 0.24, at: 0.6 }); playBank('cry', { vol: 0.2, at: 0.9 }); } else OLD_SFX.blast(); },
 };
 
@@ -245,6 +251,38 @@ function scheduleStep(t, E) {
   if (tier >= 2 && pos === 0) INST.pad(t, tones, E * 6, V * 0.28);
   if (tier === 4 && pos === 0) INST.pad(t, tones.map(n => n + 12), E * 6, V * 0.18);  // shrill top line for the final hunt
 }
+// A14: the Plague Doctor's theme. While he is on screen (and for a few seconds after) the chase
+// music gives way to a heavier loop in 4/4 built on the "Dies irae" chant, the medieval hymn of
+// judgement day, over a pounding A-minor ostinato with a flattened second, and a tolling bell.
+const BOSS_TUNE = [ // [midi, eighths]: four phrases of eight quarter notes = 8 bars of 8 eighths
+  ['C5', 2], ['B4', 2], ['C5', 2], ['A4', 2], ['B4', 2], ['G4', 2], ['A4', 2], ['A4', 2],
+  ['C5', 2], ['C5', 2], ['D5', 2], ['C5', 2], ['B4', 2], ['A4', 2], ['G4', 2], ['A4', 2],
+  ['C5', 2], ['B4', 2], ['C5', 2], ['A4', 2], ['B4', 2], ['G4', 2], ['A4', 2], ['A4', 2],
+  ['E5', 2], ['D5', 2], ['C5', 2], ['B4', 2], ['A4', 2], ['G#4', 2], ['A4', 4],
+];
+const BOSS_STEPS = (() => { const map = {}; let t = 0; for (const [n, len] of BOSS_TUNE) { map[t] = [NOTE_NUM(n), len]; t += len; } return map; })();
+const BOSS_CHORDS = ['Am', 'Am', 'F', 'E', 'Am', 'Am', 'Dm', 'E'];
+const BOSS_ROOT = { Am: 33, F: 29, E: 28, Dm: 26 };
+const BOSS_TONES = { Am: [57, 60, 64], F: [53, 57, 60], E: [52, 56, 59], Dm: [50, 53, 57] };
+INST.bell = (t, m, vol) => { // a tolling church bell: inharmonic partials with a long ring
+  const g = envGain(t, 0.004, vol, 0.02, 2.4); g.connect(music.dry); g.connect(music.wet);
+  for (const [r, a] of [[0.5, 0.5], [1, 1], [1.19, 0.45], [1.5, 0.3], [2.0, 0.5], [2.74, 0.2]]) {
+    const pg = actx.createGain(); pg.gain.value = a; pg.connect(g); voice('sine', hz(m) * r, t, 2.6, pg);
+  }
+};
+function scheduleBossStep(t, E) {
+  const V = CONFIG.musicVolume, s = music.step, bar = s >> 3, pos = s & 7, chord = BOSS_CHORDS[bar], root = BOSS_ROOT[chord];
+  const mel = BOSS_STEPS[s];
+  if (mel) { const [m, len] = mel, dur = len * E; INST.lead(t, m, dur, V * 1.0); INST.harm(t, m - 12, dur, V * 0.7); }
+  const bassNotes = [0, 0, 12, 0, 0, 12, 1, 0]; // the b2 on the 7th eighth gives it its menace
+  INST.bass(t, root + bassNotes[pos], E * 0.85, V * 2.3);
+  if (pos === 0 || pos === 3 || pos === 4) INST.kick(t, V * (pos === 0 ? 5 : 3.8));
+  if (pos === 2 || pos === 6) INST.snare(t, V * 2.4);
+  INST.hat(t, V * (pos % 2 ? 0.7 : 1.3));
+  if (pos === 0) INST.pad(t, BOSS_TONES[chord], E * 8, V * 0.3);
+  if (pos === 0 && bar % 2 === 0) INST.bell(t, 69, V * 1.6);            // the bell tolls every other bar
+  if (bar === 7 && pos >= 4) INST.snare(t + E / 2, V * 1.8);            // roll back into the top
+}
 function setupMusicGraph() {
   music.gain = actx.createGain(); music.gain.connect(actx.destination);
   music.dry = actx.createGain(); music.dry.connect(music.gain);
@@ -257,16 +295,19 @@ function setupMusicGraph() {
 }
 function stepMusic(horizon) {
   for (;;) {
-    if (music.step % 6 === 0) { // the tier only changes on a bar line, with a crash when it rises
+    if (music.step % (music.boss ? 8 : 6) === 0) { // the tier (and the boss theme, A14) only change on a bar line
+      const wantBoss = bossMusicWanted();
+      if (wantBoss !== music.boss) { music.boss = wantBoss; music.step = 0; INST.crash(music.next, CONFIG.musicVolume * 1.8); if (wantBoss) INST.kick(music.next, CONFIG.musicVolume * 5); }
       const nt = musicTier();
-      if (nt > music.tier) INST.crash(music.next, CONFIG.musicVolume * 1.6);
+      if (nt > music.tier && !music.boss) INST.crash(music.next, CONFIG.musicVolume * 1.6);
       music.tier = nt;
     }
-    const E = CONFIG.musicEighth * TIER_SPEED[music.tier];
+    const E = music.boss ? CONFIG.bossMusicEighth : CONFIG.musicEighth * TIER_SPEED[music.tier];
     if (music.next > horizon) return;
-    scheduleStep(music.next, E);
+    (music.boss ? scheduleBossStep : scheduleStep)(music.next, E);
     music.next += E;
-    if (++music.step >= 54) { music.step = 0; music.verse ^= 1; }
+    if (music.boss) { if (++music.step >= 64) music.step = 0; }
+    else if (++music.step >= 54) { music.step = 0; music.verse ^= 1; }
   }
 }
 function startMusic() {
@@ -274,7 +315,7 @@ function startMusic() {
   if (!music.gain) setupMusicGraph();
   music.gain.gain.cancelScheduledValues(actx.currentTime);
   music.gain.gain.setValueAtTime(musicOff ? 0 : 1, actx.currentTime);
-  music.next = actx.currentTime + 0.08; music.step = 0; music.verse = 0; music.tier = 0;
+  music.next = actx.currentTime + 0.08; music.step = 0; music.verse = 0; music.tier = 0; music.boss = false;
   music.timer = setInterval(() => stepMusic(actx.currentTime + 0.18), 40);
 }
 function stopMusic() {

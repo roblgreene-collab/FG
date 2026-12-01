@@ -258,6 +258,6 @@ function drawHunter(h, ox, oy) {
   else ctx.drawImage(s, x, y);
 }
 function drawHunterNumber(h, ox, oy) { // H1: his number floats over his head
-  const t = String(h.number), x = Math.round(h.x + ox - (t.length * 4 - 1) / 2), y = Math.round(h.y - (h.boss ? 31 : 23) + oy);
+  const t = String(h.number), x = Math.round(h.x + ox - pixW(t) / 2), y = Math.round(h.y - (h.boss ? 31 : 23) + oy);
   pixText(ctx, t, x, y, hunterCol(h));
 }

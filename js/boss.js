@@ -95,7 +95,8 @@ function updateBoss(b, dt) {
   b.danger = n < b.number;
   const dK = Math.hypot(L.x - b.x, L.y - (b.y - 4));
   const onScreen = b.x > G.cam.x - 8 && b.x < G.cam.x + view.w + 8 && b.y > G.cam.y - 8 && b.y < G.cam.y + view.h + 8;
-  if (onScreen && !b.seen) { b.seen = true; ringBell(b); banner('The Plague Doctor', 'Bite him only while he catches his breath', 'hunt'); }
+  b.onScreen = onScreen; if (onScreen) G.bossSeenAt = G.time; // A14: his theme plays while he's in view
+  if (onScreen && !b.seen) { b.seen = true; ringBell(b); sfx.laugh(); banner('The Plague Doctor', 'Bite him only while he catches his breath', 'hunt'); }
   const touching = () => G.rats.some(r => Math.hypot(r.x - b.x, r.y - (b.y - 5)) < CONFIG.bossBiteRadius); // he is a big target
 
   if (b.stagger > 0) { // B5: reeling from a bite, pushed back, can't be bitten again yet
@@ -110,6 +111,7 @@ function updateBoss(b, dt) {
   }
   if (b.breath > 0) { // B4: catching his breath after a throw: stands still, open to a bite, can't catch anyone
     b.breath -= dt;
+    b.pantT = (b.pantT || 0) - dt; if (b.pantT <= 0 && b.breath > 0.3) { b.pantT = 0.7; if (onScreen) sfx.pant(); } // A15
     if (Math.random() < dt * 6) G.particles.push({ x: b.x + (b.flip ? -7 : 7), y: b.y - 13, vx: (b.flip ? -6 : 6), vy: -4, life: 0.6, max: 0.6, col: '#d8d2c4', size: 1 });
     if (!b.danger && touching()) return biteBoss(b);
     if (b.breath <= 0) b.cd = bossThrowEvery(b);
@@ -150,7 +152,7 @@ function updateBoss(b, dt) {
   const mvx = b.x - ox, mvy = b.y - oy;
   if (Math.abs(mvx) > 0.01) b.flip = mvx < 0;
   else if (Math.abs(L.x - b.x) > 4 && onScreen) b.flip = L.x < b.x; // he watches the swarm
-  if (Math.hypot(mvx, mvy) > 0.01) { b.anim += dt; if (b.anim > 0.2) { b.anim = 0; b.frame ^= 1; } }
+  if (Math.hypot(mvx, mvy) > 0.01) { b.anim += dt; if (b.anim > 0.2) { b.anim = 0; b.frame ^= 1; if (b.frame === 0 && onScreen) sfx.cane(); } } // A15: his cane taps the cobbles
 
   // B2: everyone sick within his reach slowly gets better; stepping away keeps what they had
   b.patient = false;
@@ -162,7 +164,7 @@ function updateBoss(b, dt) {
   }
 
   // H5: caught when he touches the lead rat while the swarm is smaller than his number
-  if (b.danger && !(b.grace > 0) && dK < CONFIG.hunterCatchRadius + 2) { G.caughtBy = b; endGame(false, 'caught'); return true; }
+  if (b.danger && !(b.grace > 0) && dK < CONFIG.hunterCatchRadius + 2) { sfx.laugh(); G.caughtBy = b; endGame(false, 'caught'); return true; }
   return false;
 }
 
@@ -171,10 +173,11 @@ function cureCitizen(c) {
   c.infected = false; c.cure = 0; G.infected = Math.max(0, G.infected - 1); G.cured = (G.cured || 0) + 1;
   for (let i = 0; i < 10; i++) { const a = Math.random() * Math.PI * 2; G.particles.push({ x: c.x, y: c.y - 6, vx: Math.cos(a) * 16, vy: Math.sin(a) * 12 - 6, life: 0.6, max: 0.6, col: pick(Math.random, ['#f4f0e0', '#9be0a0']), size: 1 }); }
   G.texts.push({ x: c.x - 5, y: c.y - 18, text: 'CURED', col: '#9be0a0', life: 0.9 });
+  const b = G.hunters.find(h => h.boss); if (b && b.onScreen && G.time - (G.lastCureSfx || -9) > 0.4) { G.lastCureSfx = G.time; sfx.cure(); } // A15
 }
 
 function ringBell(b) {
-  sfx.bell();
+  if (b.onScreen) sfx.bell();
   for (let i = 0; i < 3; i++) game.texts.push({ x: b.x - 6 + i * 6, y: b.y - 36 - i * 2, text: '!', col: '#ffd75a', life: 0.8 + i * 0.1 });
 }
 
@@ -190,7 +193,7 @@ function biteBoss(b) {
   const L = G.rats[0], ax = b.x - L.x, ay = b.y - L.y, ad = Math.hypot(ax, ay) || 1;
   b.stagger = CONFIG.bossStaggerTime; b.grace = CONFIG.bossGrace; b.kx = ax / ad * 90; b.ky = ay / ad * 90;
   b.cd = bossThrowEvery(b) * 0.6; b.number = CONFIG.bossNumber;
-  jolt(5, 0.45, [60, 30, 60]); sfx.devour();
+  jolt(5, 0.45, [60, 30, 60]); sfx.drHurt(); // A15
   G.texts.push({ x: b.x - 5, y: b.y - 34, text: '-' + CONFIG.bossBiteCost, col: '#d04a32', life: 1 });
   const num = CONFIG.bossSummons[bossBites(b) - 1];
   if (num) { summonHunter(num); ringBell(b); }
@@ -219,7 +222,7 @@ function throwPomander(b, L) {
   let tx = L.x + vx * 0.5, ty = L.y + vy * 0.5;
   if (solidAt(tx, ty)) { tx = L.x; ty = L.y; }
   (G.pomanders = G.pomanders || []).push({ sx: b.x + (L.x < b.x ? -6 : 6), sy: b.y - 14, tx, ty, t: 0 });
-  b.breath = CONFIG.bossBreathTime; b.flip = L.x < b.x; b.mode = 'throw';
+  b.breath = CONFIG.bossBreathTime; b.flip = L.x < b.x; b.mode = 'throw'; b.pantT = CONFIG.pomanderFlight * 0.6;
   sfx.toss();
 }
 function updatePomanders(dt) {
@@ -248,6 +251,13 @@ function updatePomanders(dt) {
     }
     G.clouds = G.clouds.filter(c => c.t < CONFIG.cloudTime + 0.6);
   }
+}
+
+// A14: the boss theme plays while he is on screen and for a few seconds after, so it doesn't flicker.
+function bossMusicWanted() {
+  const G = game; if (state !== 'playing' || !G || G.intro) return false;
+  const b = G.hunters.find(h => h.boss && h.alive && !h.dying);
+  return !!b && G.bossSeenAt !== undefined && G.time - G.bossSeenAt < CONFIG.bossMusicLinger;
 }
 
 // ---------------------------------------------------------------------------

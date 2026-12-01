@@ -1197,13 +1197,29 @@ const GLYPHS = {
   '?': ['##.', '..#', '.#.', '...', '.#.'],
   "'": ['.#.', '.#.', '...', '...', '...'],
 };
+// V32: numbers (hunter numbers, arrows, +1/-1) use larger 5x7 digits so they read clearly.
+// NUMBER_STYLE: 'small' = the old 3x5 digits, 'large' = 5x7, 'bold' = 5x7 thickened to 6x7.
+let NUMBER_STYLE = 'bold';
+const BIG_DIGITS = {
+  '0': ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'], '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'], '3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'], '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'], '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+  '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'], '9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'], '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
+};
+const isNum = t => NUMBER_STYLE !== 'small' && /^[+-]?\d+$/.test(t);
+const pixW = t => isNum(t) ? t.length * (NUMBER_STYLE === 'bold' ? 7 : 6) - 1 : t.length * 4 - 1; // width in pixels
 function pixText(g, text, x, y, col) {
+  const big = isNum(text), bold = big && NUMBER_STYLE === 'bold', set = big ? BIG_DIGITS : GLYPHS, adv = big ? (bold ? 7 : 6) : 4;
+  if (big) y -= 2; // taller digits grow upward, so they sit where the small ones did
   const draw = (ox, oy, c) => {
     g.fillStyle = c;
-    [...text].forEach((ch, i) => (GLYPHS[ch] || []).forEach((row, ry) => [...row].forEach((p, rx) => {
-      if (p === '#') g.fillRect(x + ox + i * 4 + rx, y + oy + ry, 1, 1);
+    [...text].forEach((ch, i) => (set[ch] || []).forEach((row, ry) => [...row].forEach((p, rx) => {
+      if (p === '#') g.fillRect(x + ox + i * adv + rx, y + oy + ry, bold ? 2 : 1, 1);
     })));
   };
-  for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) draw(ox, oy, '#0c0a08');
+  const ring = bold ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [1, 2]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const [ox, oy] of ring) draw(ox, oy, '#0c0a08');
   draw(0, 0, col);
 }

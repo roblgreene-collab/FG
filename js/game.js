@@ -14,6 +14,7 @@ const dbg = { timeScale: 1, input: null };
 window.__plague = dbg;
 dbg.solid = (x, y) => solidAt(x, y);
 dbg.CONFIG = CONFIG;
+dbg.numberStyle = s => { NUMBER_STYLE = s; }; // test hook for the V32 number samples
 dbg.override = null; // test hook: CONFIG values to apply on top of a level's own
 
 function newGame() {
@@ -426,7 +427,7 @@ function drawHunterArrows(G, ox, oy) {
     const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
     const ax = Math.round(cx + dx * k + ux * bob), ay = Math.round(cy + dy * k + uy * bob), col = hunterCol(h);
     const spr = arrowSprite(Math.atan2(uy, ux), col); ctx.drawImage(spr, ax - (spr.width >> 1), ay - (spr.height >> 1)); // pixel-art arrowhead (js/icons.js)
-    const t = String(h.number), tx = Math.round(ax - ux * 12 - (t.length * 4 - 1) / 2), ty = Math.round(ay - uy * 12 - 2);
+    const t = String(h.number), tx = Math.round(ax - ux * 14 - pixW(t) / 2), ty = Math.round(ay - uy * 14 - 2);
     pixText(ctx, t, tx, ty, col);
   }
 }
