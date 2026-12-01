@@ -56,9 +56,7 @@ const sfx = {
   puff() { if (REAL()) playBank('poof', { vol: 0.4 }); else tone(200, 60, 0, 0.3, 'sawtooth', 0.05); },                // B3
   pant() { if (REAL()) playBank('pant', { vol: 0.3 }); else tone(300, 200, 0, 0.2, 'triangle', 0.02); },               // B4
   drHurt() { if (REAL()) { playBank('drHurt', { vol: 0.5 }); playBank('chew', { vol: 0.3, at: 0.02 }); } else OLD_SFX.kill(); }, // B5
-  laugh() { if (REAL()) playBank('drLaugh', { vol: 0.45 }); else tone(120, 90, 0, 0.3, 'sawtooth', 0.04); },           // B1, H5
   cane() { if (REAL()) playBank('cane', { vol: 0.12 }); },                                                              // B1
-  cure() { if (REAL()) playBank('cure', { vol: 0.1 }); else tone(1319, 2637, 0, 0.25, 'sine', 0.02); },                 // B2
   blast() { if (REAL()) { playBank('splatter', { vol: 0.45 }); playBank('cry', { vol: 0.28, at: 0.35 }); playBank('cry', { vol: 0.24, at: 0.6 }); playBank('cry', { vol: 0.2, at: 0.9 }); } else OLD_SFX.blast(); },
 };
 

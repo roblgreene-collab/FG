@@ -96,7 +96,7 @@ function updateBoss(b, dt) {
   const dK = Math.hypot(L.x - b.x, L.y - (b.y - 4));
   const onScreen = b.x > G.cam.x - 8 && b.x < G.cam.x + view.w + 8 && b.y > G.cam.y - 8 && b.y < G.cam.y + view.h + 8;
   b.onScreen = onScreen; if (onScreen) G.bossSeenAt = G.time; // A14: his theme plays while he's in view
-  if (onScreen && !b.seen) { b.seen = true; ringBell(b); sfx.laugh(); banner('The Plague Doctor', 'Bite him only while he catches his breath', 'hunt'); }
+  if (onScreen && !b.seen) { b.seen = true; ringBell(b); banner('The Plague Doctor', 'Bite him only while he catches his breath', 'hunt'); }
   const touching = () => G.rats.some(r => Math.hypot(r.x - b.x, r.y - (b.y - 5)) < CONFIG.bossBiteRadius); // he is a big target
 
   if (b.stagger > 0) { // B5: reeling from a bite, pushed back, can't be bitten again yet
@@ -164,7 +164,7 @@ function updateBoss(b, dt) {
   }
 
   // H5: caught when he touches the lead rat while the swarm is smaller than his number
-  if (b.danger && !(b.grace > 0) && dK < CONFIG.hunterCatchRadius + 2) { sfx.laugh(); G.caughtBy = b; endGame(false, 'caught'); return true; }
+  if (b.danger && !(b.grace > 0) && dK < CONFIG.hunterCatchRadius + 2) { G.caughtBy = b; endGame(false, 'caught'); return true; }
   return false;
 }
 
@@ -173,7 +173,6 @@ function cureCitizen(c) {
   c.infected = false; c.cure = 0; G.infected = Math.max(0, G.infected - 1); G.cured = (G.cured || 0) + 1;
   for (let i = 0; i < 10; i++) { const a = Math.random() * Math.PI * 2; G.particles.push({ x: c.x, y: c.y - 6, vx: Math.cos(a) * 16, vy: Math.sin(a) * 12 - 6, life: 0.6, max: 0.6, col: pick(Math.random, ['#f4f0e0', '#9be0a0']), size: 1 }); }
   G.texts.push({ x: c.x - 5, y: c.y - 18, text: 'CURED', col: '#9be0a0', life: 0.9 });
-  const b = G.hunters.find(h => h.boss); if (b && b.onScreen && G.time - (G.lastCureSfx || -9) > 0.4) { G.lastCureSfx = G.time; sfx.cure(); } // A15
 }
 
 function ringBell(b) {

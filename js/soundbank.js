@@ -229,14 +229,6 @@ function makeKeys(sr, rnd) { // a ring of keys picked up: several bright metalli
 // ---- the Plague Doctor (A15) -----------------------------------------------------------------
 // His voice is deep and muffled by the beaked mask: synthesised like the others, then low-passed.
 const masked = (sr, v) => normalise(dspFilt(dspFilt(v, 'lp', 1300, 0.8, sr), 'peak', 380, 1.5, sr, 6)); // a hollow, boxy resonance
-function makeDrLaugh(sr, rnd) { // a slow, low "heh, heh, heh" behind the mask
-  const parts = 3 + Math.floor(rnd() * 2), gap = 0.2, p0 = 88 + rnd() * 14, out = new Float32Array(Math.floor((parts * gap + 0.3) * sr));
-  for (let k = 0; k < parts; k++) {
-    const d = 0.13 + rnd() * 0.03, p = p0 * (1.12 - k * 0.04);
-    mixInto(out, synthVoice(sr, { rnd, dur: d, breath: 0.9, rough: 0.55, pitch: curve([[0, p * 1.08], [d, p * 0.92]]), amp: curve([[0, 0], [0.012, 1], [d * 0.5, 0.7], [d, 0]]), vowel: k % 2 ? 'e' : 'uh' }), Math.floor(k * gap * sr), 1 - k * 0.12);
-  }
-  return dspFade(masked(sr, out), sr);
-}
 function makeDrHurt(sr, rnd) { // bitten: a deep, pained roar, cut short
   const dur = 0.5 + rnd() * 0.15, p0 = 95 + rnd() * 20;
   return masked(sr, synthVoice(sr, { rnd, dur, breath: 0.5, rough: 0.8, drive: 3, jitter: 0.06, pitch: curve([[0, p0], [0.06, p0 * 1.6], [dur * 0.5, p0 * 1.35], [dur, p0 * 0.8]]), amp: curve([[0, 0], [0.02, 1], [dur * 0.7, 0.8], [dur, 0]]), vowel: t => blendV('a', 'o')(t / dur) }));
@@ -277,11 +269,6 @@ function makeCane(sr, rnd) { // the tip of his cane on the cobbles
   for (let i = 0; i < n; i++) x[i] = (rnd() * 2 - 1) * Math.exp(-i / (0.004 * sr));
   return dspFade(normalise(dspFilt(dspFilt(x, 'bp', 1400 + rnd() * 500, 3, sr), 'peak', 650, 4, sr, 10)), sr, 0.0005, 0.02);
 }
-function makeCure(sr, rnd) { // someone gets better: a soft, rising shimmer of little bells
-  const out = new Float32Array(Math.floor(0.9 * sr)), notes = [1319, 1568, 1976, 2637];
-  notes.forEach((f, k) => mixInto(out, metal(sr, rnd, 0.6, [[f, 1, 1], [f * 2, 0.25, 0.5], [f * 3.01, 0.1, 0.3]], 0.35, 0.05), Math.floor(k * 0.07 * sr), 0.8 - k * 0.1));
-  return dspFade(normalise(out), sr, 0.002, 0.2);
-}
 
 // ---- building and playing -------------------------------------------------------------------
 const BANK_RECIPES = {
@@ -296,8 +283,8 @@ const BANK_RECIPES = {
   splash: [3, makeSplash],
   clank: [3, makeClank],
   keys: [2, makeKeys],
-  handbell: [2, makeHandBell], whoosh: [3, makeWhoosh], poof: [2, makePoof], pant: [3, makePant], cane: [4, makeCane], cure: [2, makeCure],
-  drLaugh: [3, makeDrLaugh], drHurt: [3, makeDrHurt], drGrunt: [3, makeDrGrunt],
+  handbell: [2, makeHandBell], whoosh: [3, makeWhoosh], poof: [2, makePoof], pant: [3, makePant], cane: [4, makeCane],
+  drHurt: [3, makeDrHurt], drGrunt: [3, makeDrGrunt],
 };
 function buildOne(name) { // adds the next variant of one sound
   const [count, make] = BANK_RECIPES[name], list = BANK.sets[name] || (BANK.sets[name] = []);

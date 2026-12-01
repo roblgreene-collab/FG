@@ -1,55 +1,102 @@
-// Plague Rat: gilded frames for the HUD bars, menu panels and the small boxes inside them (V33).
-// Drawn pixel by pixel into small canvases at start-up and used as CSS border images (9-slice),
-// so every box, whatever its size, gets the same ornate corners and beaded gold edges.
+// Plague Rat: ornate frames for the HUD bars, menu panels and the small boxes inside them (V33).
+// In the original frame colours (dark wood-brown edge, tan rivets, a thin purple inner line), with
+// carved detail: beading along the edges and a different ornament in the corners of each kind of box.
+// Each frame is drawn pixel by pixel into a small canvas at start-up and used as a CSS border image
+// (9-slice), so it fits any box size. Corners are drawn once (top left) and mirrored.
 'use strict';
 
-const GILT = { k: '#140c04', H: '#fff2b8', Y: '#f0cf72', G: '#c4902e', B: '#8a5e1c', D: '#4e3210', P: '#c05cff', p: '#6a2a9a', w: '#f6e6ff', s: '#2a1a08' };
+const FRAME_PAL = { k: '#000000', d: '#0b0806', E: '#4a3c2c', M: '#6e5a40', L: '#a08a64', H: '#c9b48a', P: '#8a5ab0', p: '#4a2f5e' };
 
-function giltCanvas(size, paint) {
+// size: canvas size; band: colour keys from the outside in ('bead' = edge colour with small raised beads);
+// q: corner size; corner(x, y): colour key for the ornament (null = leave the band / transparent).
+// Every ornament gets a black outline automatically, so the shapes read against the band and the panel.
+function frameURL(size, band, q, corner) {
   const c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d');
-  const px = (x, y, col) => { if (!col) return; g.fillStyle = GILT[col] || col; g.fillRect(x, y, 1, 1); };
-  // paint one corner (top-left) as a function of (x, y), then mirror it into the other three
-  const quad = (fn, q) => { for (let y = 0; y < q; y++) for (let x = 0; x < q; x++) { const col = fn(x, y); if (!col) continue; px(x, y, col); px(size - 1 - x, y, col); px(x, size - 1 - y, col); px(size - 1 - x, size - 1 - y, col); } };
-  paint(px, quad, size);
-  return c.toDataURL();
-}
-
-// The big frame: a 5-pixel band (dark edge, bright lip, beaded gold, bronze, dark edge) and,
-// at each corner, a round gold boss set with a purple jewel, with filigree scrolls curling inward.
-const GILT_BAND = ['k', 'Y', 'bead', 'B', 'k']; // rows from the outside in
-const giltBig = giltCanvas(40, (px, quad, S) => {
-  const band = (along, d) => { // colour of the band d pixels in from the edge, at position `along`
-    const r = GILT_BAND[d]; if (r !== 'bead') return r;
-    const m = along % 4; return m === 1 ? 'H' : m === 2 ? 'Y' : 'G';
-  };
-  for (let i = 0; i < S; i++) for (let d = 0; d < 5; d++) { // the four beaded edges
-    px(i, d, band(i, d)); px(i, S - 1 - d, band(i, d)); px(d, i, band(i, d)); px(S - 1 - d, i, band(i, d));
+  const g = c.getContext('2d'), put = (x, y, k) => { g.fillStyle = FRAME_PAL[k]; g.fillRect(x, y, 1, 1); };
+  const bandAt = (along, d) => band[d] === 'bead' ? (along % 4 === 1 ? 'L' : along % 4 === 2 ? 'M' : 'E') : band[d];
+  for (let i = 0; i < size; i++) for (let d = 0; d < band.length; d++) {
+    const k = bandAt(i, d); put(i, d, k); put(i, size - 1 - d, k); put(d, i, k); put(size - 1 - d, i, k);
   }
-  quad((x, y) => {
-    const dx = x - 5.5, dy = y - 5.5, r = Math.hypot(dx, dy);
-    if (r < 2.2) return dx < -0.5 && dy < -0.5 ? 'w' : dx + dy > 1 ? 'p' : 'P';            // the jewel
-    if (r < 3.3) return 'k';                                                                // its setting
-    if (r < 5.6) return dx + dy < -2 ? 'H' : dx + dy < 1 ? 'Y' : dx + dy < 4 ? 'G' : 'B';    // the gold boss, lit from the top left
-    if (r < 6.6) return 'k';
-    // filigree: two scrolls running along the band from the boss, each ending in a little curl
-    for (const [ax, ay] of [[x, y], [y, x]]) {
-      if (ay >= 6 && ay <= 7 && ax >= 7 && ax <= 12) return ay === 6 ? 'Y' : 'B';           // stem
-      const cx = ax - 13.5, cy = ay - 8.5, cr = Math.hypot(cx, cy);
-      if (cr > 1.2 && cr < 2.6 && !(cx < 0 && cy < 0)) return cy < 0 ? 'Y' : 'G';           // curl
-      if (Math.abs(cr - 2.6) < 0.5 && !(cx < 0 && cy < 0)) return 'k';
+  const shape = []; // the ornament for one corner, plus its outline
+  for (let y = 0; y < q; y++) { shape.push([]); for (let x = 0; x < q; x++) shape[y].push(corner(x, y)); }
+  const filled = (x, y) => x >= 0 && y >= 0 && x < q && y < q && shape[y][x] && shape[y][x] !== '-';
+  for (let y = 0; y < q; y++) for (let x = 0; x < q; x++) {
+    let k = shape[y][x];
+    if (k === '-') k = null; // '-' = cut away (transparent)
+    else if (!k && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1)) && x >= band.length - 1 && y >= band.length - 1) k = 'k';
+    for (const [X, Y] of [[x, y], [size - 1 - x, y], [x, size - 1 - y], [size - 1 - x, size - 1 - y]]) {
+      if (shape[y][x] === '-') g.clearRect(X, Y, 1, 1); else if (k) put(X, Y, k);
     }
-    if (x === y && x >= 7 && x <= 9) return 'G';                                            // a spur on the diagonal
-    if (x === y && x === 10) return 'Y';
+  }
+  return `url(${c.toDataURL()})`;
+}
+const BIG_BAND = ['k', 'E', 'bead', 'd', 'p'];
+const ring = (x, y, cx, cy, r0, r1) => { const r = Math.hypot(x - cx, y - cy); return r >= r0 && r < r1; };
+const lit = (x, y, cx, cy) => (x - cx) + (y - cy) < -1 ? 'H' : (x - cx) + (y - cy) < 2 ? 'L' : 'M'; // light from the top left
+
+const FRAMES = {
+  // HUD and menu panels: a round boss with an amethyst, and scrolls curling along both edges
+  rosette: frameURL(40, BIG_BAND, 18, (x, y) => {
+    const r = Math.hypot(x - 5.5, y - 5.5);
+    if (r < 2.2) return x + y < 10 ? 'P' : 'p';
+    if (r < 3.2) return 'd';
+    if (r < 5.6) return lit(x, y, 5.5, 5.5);
+    for (const [a, b] of [[x, y], [y, x]]) {
+      if (b >= 7 && b <= 7 && a >= 7 && a <= 12) return 'M';
+      if (ring(a, b, 13.5, 9.5, 1.3, 2.6) && !(a < 13.5 && b < 9.5)) return b < 9.5 ? 'L' : 'M';
+    }
     return null;
-  }, 18);
-});
-
-// The slim frame for small boxes inside panels: a 3-pixel gold band with a stud at each corner.
-const giltSmall = giltCanvas(12, (px, quad, S) => {
-  for (let i = 0; i < S; i++) for (const [d, c] of [[0, 'k'], [1, 'Y'], [2, 'B']]) { px(i, d, c); px(i, S - 1 - d, c); px(d, i, c); px(S - 1 - d, i, c); }
-  quad((x, y) => (x < 4 && y < 4) ? (x === 0 || y === 0 || x === 3 || y === 3 ? 'k' : x + y < 3 ? 'H' : 'G') : null, 6);
-});
-
-document.documentElement.style.setProperty('--gilt', `url(${giltBig})`);
-document.documentElement.style.setProperty('--gilt-s', `url(${giltSmall})`);
+  }),
+  // a fleur-de-lis growing in from each corner
+  fleur: frameURL(40, BIG_BAND, 18, (x, y) => {
+    const t = (x + y) / 2, w = Math.abs(x - y) / 2;
+    if (x < 6 && y < 6) return x < 5 && y < 5 && (x + y) % 2 === 0 && x > 1 && y > 1 ? 'L' : null;  // a little studded plate
+    if (t >= 5.5 && t <= 11.5 && w <= 1.6 * Math.sin(Math.PI * (t - 5.5) / 6)) return w < 0.6 ? 'H' : 'L'; // centre petal
+    if (t >= 5.5 && t < 7 && w <= 3.6) return 'M';                                                // the band across it
+    for (const [a, b] of [[x, y], [y, x]]) if (ring(a, b, 11, 5.5, 1.2, 2.5) && b > 4.5) return b > 6 ? 'M' : 'L'; // the side petals curl out
+    return null;
+  }),
+  // interlaced diamonds, like a carved knot, linked along the edges
+  knot: frameURL(40, BIG_BAND, 18, (x, y) => {
+    const m = Math.abs(x - 5.5) + Math.abs(y - 5.5);
+    if (m < 1.6) return 'P';
+    if (m >= 3 && m < 4.6) return (x + y) % 3 === 0 ? 'H' : 'L';
+    for (const [a, b] of [[x, y], [y, x]]) {
+      const n = Math.abs(a - 12) + Math.abs(b - 5.5);
+      if (n >= 1.5 && n < 2.8) return 'M';
+      if (b >= 5 && b <= 6 && a > 9 && a < 10.5) return 'M';
+    }
+    return null;
+  }),
+  // a skull on a round plate, with bones running along the edges (the end screen and pause)
+  skull: frameURL(40, BIG_BAND, 18, (x, y) => {
+    const SK = ['.LLLLL.', 'LHHLLLM', 'LddLddM', 'LddLddM', 'LLLdLLM', '.LMMML.', '.L.L.L.'];
+    const sx = x - 2, sy = y - 2;
+    if (sx >= 0 && sy >= 0 && sx < 7 && sy < 7) { const k = SK[sy][sx]; if (k !== '.') return k; }
+    if (Math.hypot(x - 5, y - 5) < 6.2) return 'E';                                            // the plate
+    for (const [a, b] of [[x, y], [y, x]]) {
+      if (b >= 5 && b <= 6 && a >= 11 && a <= 14) return b === 5 ? 'L' : 'M';                 // a bone...
+      if (a >= 14 && a <= 16 && b >= 4 && b <= 7 && !(a === 16 && (b === 5 || b === 6))) return b < 6 ? 'L' : 'M'; // ...with its knobbly end
+    }
+    return null;
+  }),
+  // trailing ivy: leaves along both edges from a small knotted stem
+  ivy: frameURL(40, BIG_BAND, 18, (x, y) => {
+    if (Math.abs(x - 4.5) + Math.abs(y - 4.5) < 2.6) return x + y < 9 ? 'L' : 'M';            // a small boss
+    for (const [a, b] of [[x, y], [y, x]]) {
+      if (b === 6 && a >= 7 && a <= 15) return 'M';                                            // stem
+      for (const lx of [9, 14]) { const dx = a - lx, dy = b - 8.5; if (Math.abs(dx) + Math.abs(dy) * 1.4 < 2.6) return dx + dy < 0 ? 'L' : 'M'; } // leaves
+    }
+    return null;
+  }),
+};
+// Small boxes: a 3-pixel band (edge, mid, dark) with a little corner piece.
+const SMALL_BAND = ['E', 'M', 'd'];
+const SMALL = {
+  stud: frameURL(12, SMALL_BAND, 6, (x, y) => x < 4 && y < 4 ? (x === 0 || y === 0 || x === 3 || y === 3 ? 'k' : x + y < 3 ? 'H' : 'L') : null),
+  diamond: frameURL(12, SMALL_BAND, 6, (x, y) => { const m = Math.abs(x - 2) + Math.abs(y - 2); return m < 1 ? 'H' : m < 2 ? 'L' : m < 3 && x < 5 && y < 5 ? 'E' : null; }),
+  notch: frameURL(12, SMALL_BAND, 6, (x, y) => x + y < 2 ? '-' : x + y === 2 ? 'L' : x + y === 3 && x < 4 && y < 4 ? 'M' : null),
+};
+const root = document.documentElement.style;
+for (const [k, v] of Object.entries(FRAMES)) root.setProperty('--f-' + k, v);
+for (const [k, v] of Object.entries(SMALL)) root.setProperty('--s-' + k, v);

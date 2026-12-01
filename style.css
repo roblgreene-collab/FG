@@ -8,7 +8,7 @@
   --plague: #c05cff;
   --blood: #d04a32;
   --font-display: 'Jacquard 12', 'Times New Roman', serif;
-  --font-ui: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  --font-ui: 'Tiny5', 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
   color-scheme: dark;
 }
 [hidden] { display: none !important; }
@@ -491,23 +491,30 @@ body.land #barHint { flex-direction: column; align-items: flex-start; gap: 8px; 
 /* narrow phones: the Districts header fits its title and both chips */
 @media (max-width: 379px) { .m-head .m-h { font-size: 34px !important; } .m-head { gap: 6px; } .m-head .m-chip { padding: 3px 6px; font-size: 12px; } }
 
-/* V33: gilded frames. Ornate gold corners and beaded edges on every panel and HUD bar (js/frames.js draws them),
-   and a slim gold band with corner studs on the small boxes inside. Selected states move to a glow, since a border
-   image replaces the border colour. */
+/* V33: ornate frames in the original colours (js/frames.js draws them): beaded edges and a different carved
+   ornament in the corners of each kind of box. Selected states move to a glow, since a border image replaces the
+   border colour. */
 .frame, .m-panel {
-  border: 10px solid transparent; outline: 0; border-image: var(--gilt) 18 / 36px round; image-rendering: pixelated;
+  border: 10px solid transparent; outline: 0; border-image: var(--f-fleur) 18 / 36px round; image-rendering: pixelated;
   background: repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px), var(--panel);
 }
+#hud { border-image-source: var(--f-knot); }
+#bottomBar { border-image-source: var(--f-ivy); }
+#levelCard .m-panel { border-image-source: var(--f-rosette); }
+#endScreen .m-panel, #pauseScreen .m-panel { border-image-source: var(--f-skull); }
+.m-card.m-panel { border-image-source: var(--f-knot); }
 .frame { box-shadow: 0 0 0 2px #000; }
 .m-panel { box-shadow: 6px 6px 0 rgba(0,0,0,.5); }
 .frame::after, .m-panel.teeth::after { display: none; }
 #hud { padding: 8px 22px 6px; } #bottomBar { padding: 10px 22px; }
 .m-pad { padding: 18px 16px 20px; }
 .m-stat, #hud .swarm, #hud .bar, .m-pwt, .m-tag2, .m-chip, .hchip, .pw, .m-btnS, .hudPause, #bottomBar #minimap, .m-ib .sq {
-  border: 5px solid transparent; border-image: var(--gilt-s) 5 / 10px round; image-rendering: pixelated;
+  border: 5px solid transparent; border-image: var(--s-stud) 5 / 10px round; image-rendering: pixelated;
 }
+.m-stat, .pw, .m-pwt { border-image-source: var(--s-diamond); }
+.hchip, .m-chip, .m-btnS, .hudPause { border-image-source: var(--s-notch); }
 .hchip { height: 30px; }
+.hudPause { width: 38px; height: 38px; }
 .m-tag2[aria-expanded="true"], .hchip.hazLine.open, .hchip.ppChip.bump { box-shadow: 0 0 0 2px var(--plague), 0 0 8px var(--plague); }
 .hchip.hunters.done { box-shadow: 0 0 0 2px #5a8a3a; } .hchip.hunters.urgent { box-shadow: 0 0 0 2px #e0b040; }
 .m-card.on { outline: 3px solid var(--plague); outline-offset: 2px; }
-.hudPause { width: 38px; height: 38px; }
