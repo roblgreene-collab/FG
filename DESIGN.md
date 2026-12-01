@@ -124,7 +124,7 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 | V31 | **Plague pyres** (chosen from mock-ups). Each street fire (R17) is a pyre: a criss-cross log stack on scorched ground with one to three sooty, rope-bound shrouded bodies, sometimes a plague-grey foot showing. Smouldering: embers glow in the logs and smoke rises; burning: a wide blaze with sparks and a strong glow; burnt down: smoke drifts off the charred dead. Timing and danger unchanged (R17). | Draft |
 | V32 | **Clear numbers** (chosen from samples). Numbers drawn in the game view (hunter and Doctor numbers, the arrows' numbers, floating +1 / −1 / −5) use bold 5×7 pixel digits with a heavy dark outline instead of the old 3×5 ones. Words in the game view keep the small letters. | Draft |
 | V33 | **Ornate frames** (chosen from samples). Every panel, HUD bar and small box keeps its original colours (dark brown edge, tan detail, black outline, thin purple inner line) with carved detail: beading along the edges and a corner ornament per kind of box. Level card: a rosette with an amethyst and scrolls. Menus: fleur-de-lis. Top HUD bar and district cards: interlaced knots. Bottom HUD bar: trailing ivy. Pause and end screens: skull and bones. Stat tiles and powerups: diamond pips. Chips and buttons: notched corners. Tags and minimap: square studs. Drawn in code (`js/frames.js`) as 9-slice border images. Selected items glow purple. | Draft |
-| V34 | **Logo** (chosen from samples, option C). "Plague Rat" keeps its blackletter face, now as an illuminated-manuscript title: parchment letters shaded on each line, a thin dark outline and a red rubric drop shadow. | Draft |
+| V34 | **Logo** (chosen from samples, option C). "Plague Rat" keeps its blackletter face, now as an illuminated-manuscript title: parchment letters shaded on each line, a thin dark outline and a red rubric drop shadow. On the title screen it floats gently (up 5 px and back over 4 s, its red shadow deepening and a faint purple glow swelling as it rises), and every 5 s a glint of candlelight sweeps across the letters like gold leaf (chosen from animation samples: A + B). It stays still for players whose device asks for reduced motion. | Draft |
 | V35 | **UI font** (chosen from samples). The standard text uses **Tiny5**, a square-cornered pixel font, instead of Pixelify Sans (which stays as a fallback). Headings keep Jacquard 12. | Draft |
 
 ## 3b. Audio
@@ -147,6 +147,7 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 | A13 | **Infection cries** (with A12 on): each person infected cries out in one of seven ways: a pained "Ow!", a short startled "Aah!", a sick "Ugh", "Oh no!", a trembling whimper, a sharp gasp, or a little sob. Every kind comes in three voices from men, women, children, old men and old women (old voices quaver), 21 cries in all, and the same one never plays twice in a row. There is no cough. | Draft |
 | A14 | **The Plague Doctor's theme** (chosen from samples). While he is on screen, and for `bossMusicLinger` (4 s) after, the chase music switches at the next bar line to his theme: the "Dies irae" chant in 4/4 over a pounding A-minor bass with a flattened second, drums, a pad and a tolling church bell every other bar. It switches back the same way, with a cymbal crash each way. | Draft |
 | A15 | **The Doctor's sounds** (chosen from samples; only while he is on screen). A brass hand bell when he appears or rings for a hunter, cane taps as he walks, a grunt and a whoosh as he throws, a soft burst of smoke where a pomander lands, heavy breathing while he catches his breath, and a deep, mask-muffled roar when bitten. A laugh and a cure chime were tried and left out by the designer. | Draft |
+| A16 | **Menu theme.** On the title and district screens: "Ring a Ring o' Roses" as a slow, slightly out-of-tune music box (`menuMusicEighth`, 0.3 s per eighth) over a dark pad, a slow heavy pulse in the bass, a ghostly high echo and a distant bell at the top of each verse. It carries on between the title and district screens, stops for play (the chase music takes over) and for the end-of-level jingle. Uses the Music switch (A2). | Proposed |
 
 ## 3c. Levels
 | # | Name | Theme | Townsfolk | Target | Start rats | Countdown (`decayInterval`) | Hunters (numbers) | ★★ / ★★★ under (R23) | Layout notes |
@@ -291,6 +292,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 | `pomanderFlight` / `cloudRadius` / `cloudTime` | 1.2 s / 15 px / 4 s | Telegraph time; smoke reach; how long it lingers (B3) |
 | `bossBreathTime` | 2 s | His attack window after each throw (B4) |
 | `bossSummons` | 28, 34 | Hunters he rings for after his first and second bites (B6) |
+| `menuMusicEighth` | 0.3 s | Tempo of the menu theme (A16) |
 | `bossMusicEighth` / `bossMusicLinger` | 0.15 s / 4 s | Tempo of his theme; how long it keeps playing after he leaves the screen (A14) |
 | `gateCycle` / `gateWarn` / `gateShut` | 7 s / 3.6 s / 4.2 s | Gate cycle: up until `gateWarn`, dropping until `gateShut`, then shut (R19) |
 
@@ -321,6 +323,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 ## 7. Change Log
 | Date | Change | Approved by |
 |------|--------|-------------|
+| 2026-12-01 | Logo animation on the title screen: float and glint (V34). Built, sample sent, not yet published: menu theme (A16) | Designer (logo); awaiting designer (music) |
 | 2026-12-01 | Published: Doctor retuned after playtest (bite at 40, cure in 2 s; B1, B2), his theme (A14) and sounds (A15), bold numbers (V32), ornate frames in the original colours (V33), manuscript logo (V34), Tiny5 UI font (V35); the tagline now says eleven districts | Designer |
 | 2026-12-01 | Published: District 11 The Pest House with the Plague Doctor boss (B1–B8; mechanics 1, 2, 3, 5, 6, 7 chosen by the designer), the 'pest' theme, a §3c row, tunables in §4 and a balance note in §3d. The plague doctor item left §3e | Designer |
 | 2026-12-01 | Star time goals tightened, most in districts 6–10 (R23, §3c) | Designer |

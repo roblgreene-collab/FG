@@ -268,6 +268,22 @@ INST.bell = (t, m, vol) => { // a tolling church bell: inharmonic partials with 
     const pg = actx.createGain(); pg.gain.value = a; pg.connect(g); voice('sine', hz(m) * r, t, 2.6, pg);
   }
 };
+// A16: the menu theme. "Ring a Ring o' Roses" as a slow, slightly out-of-tune music box over a dark pad,
+// a soft low pulse and a distant bell: the same tune as the chase music, before the plague takes hold.
+INST.box = (t, m, vol) => { // a music-box tine: a bright ping with a long, fading ring, a touch flat
+  const g = envGain(t, 0.003, vol, 0.01, 1.1), f = filt('lowpass', 5200); g.connect(f); f.connect(music.dry); f.connect(music.wet);
+  voice('sine', hz(m), t, 1.2, g, -9 + Math.random() * 6);
+  const g2 = envGain(t, 0.002, vol * 0.35, 0.005, 0.25); g2.connect(f); voice('triangle', hz(m) * 4.02, t, 0.3, g2);
+};
+function scheduleMenuStep(t, E) {
+  const V = CONFIG.musicVolume, s = music.step, bar = Math.floor(s / 6), pos = s % 6, chord = ACT_CHORDS[bar], tones = ACT_TONES[chord], root = ACT_ROOT[chord];
+  const mel = MELODY_STEPS[music.verse][s];
+  if (mel) INST.box(t, mel[0] + 12, V * 1.1);
+  if (pos === 0) { INST.pad(t, tones, E * 6, V * 0.22); INST.bass(t, root, E * 2.5, V * 1.4); }
+  if (pos === 3) INST.bass(t, root, E * 1.5, V * 0.9);               // a slow, heavy heartbeat under it
+  if (pos === 0 && bar % 3 === 0) INST.box(t, tones[0] + 24, V * 0.35); // a high, ghostly echo
+  if (s === 0 && music.verse === 0) INST.bell(t, 57, V * 1.1);        // a distant bell at the top of the tune
+}
 function scheduleBossStep(t, E) {
   const V = CONFIG.musicVolume, s = music.step, bar = s >> 3, pos = s & 7, chord = BOSS_CHORDS[bar], root = BOSS_ROOT[chord];
   const mel = BOSS_STEPS[s];
@@ -293,6 +309,12 @@ function setupMusicGraph() {
 }
 function stepMusic(horizon) {
   for (;;) {
+    if (music.mode === 'menu') { // A16
+      if (music.next > horizon) return;
+      scheduleMenuStep(music.next, CONFIG.menuMusicEighth); music.next += CONFIG.menuMusicEighth;
+      if (++music.step >= 54) { music.step = 0; music.verse ^= 1; }
+      continue;
+    }
     if (music.step % (music.boss ? 8 : 6) === 0) { // the tier (and the boss theme, A14) only change on a bar line
       const wantBoss = bossMusicWanted();
       if (wantBoss !== music.boss) { music.boss = wantBoss; music.step = 0; INST.crash(music.next, CONFIG.musicVolume * 1.8); if (wantBoss) INST.kick(music.next, CONFIG.musicVolume * 5); }
@@ -308,8 +330,9 @@ function stepMusic(horizon) {
     else if (++music.step >= 54) { music.step = 0; music.verse ^= 1; }
   }
 }
-function startMusic() {
-  if (!actx || music.timer) return;
+function startMusic(mode = 'game') { // 'game': the chase music (A3, A14); 'menu': the menu theme (A16)
+  if (!actx || (music.timer && music.mode === mode)) return;
+  clearInterval(music.timer); music.timer = null; music.mode = mode;
   if (!music.gain) setupMusicGraph();
   music.gain.gain.cancelScheduledValues(actx.currentTime);
   music.gain.gain.setValueAtTime(musicOff ? 0 : 1, actx.currentTime);

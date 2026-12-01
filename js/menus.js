@@ -283,11 +283,11 @@ $('levelList').addEventListener('click', e => {
 
 const SCREENS = ['titleScreen', 'levelScreen', 'endScreen', 'splash', 'levelCard', 'howScreen', 'settingsScreen', 'pauseScreen', 'sewerScreen'];
 function hideScreens() { for (const id of SCREENS) $(id).hidden = true; showMenuBg(false); }
-function enterMenu() { state = 'title'; stopMusic(); hideScreens(); setFramed(false); mini.hidden = true; stickEl.hidden = true; }
+function enterMenu() { state = 'title'; if (music.mode !== 'menu') stopMusic(); hideScreens(); setFramed(false); mini.hidden = true; stickEl.hidden = true; }
 const focusKb = el => { if (!isTouch()) el.focus(); };
-function showTitle() { enterMenu(); renderLevelList(); showMenuBg(true); $('titleScreen').hidden = false; focusKb($('startBtn')); makeThumbs(); }
+function showTitle() { enterMenu(); startMusic('menu'); renderLevelList(); showMenuBg(true); $('titleScreen').hidden = false; focusKb($('startBtn')); makeThumbs(); }
 function showLevels() {
-  enterMenu(); renderLevelList(); showMenuBg(true); $('levelScreen').hidden = false; focusKb($('playBtn')); makeThumbs();
+  enterMenu(); startMusic('menu'); renderLevelList(); showMenuBg(true); $('levelScreen').hidden = false; focusKb($('playBtn')); makeThumbs();
   const on = document.querySelector('.m-card.on'); if (on) on.scrollIntoView({ block: 'center' });
 }
 function openPanel(id) { $(id).hidden = false; focusKb($(id).querySelector('[data-close]')); }
