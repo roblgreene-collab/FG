@@ -200,6 +200,89 @@ function drawScorch(g, mapRng) {
   }
 }
 
+// V36: the Pest House, a district under quarantine. Three sets of detail, each switched on by the theme:
+// THEME.quarantine (yellow plague flags, posted orders, wooden barriers), THEME.dead (shrouded bodies laid out
+// for the dead-cart, lime, plague pits in the churchyards, parked dead-carts) and THEME.miasma (dead trees, crows;
+// the drifting green fog itself is drawn over the game in js/game.js). Drawn with their own random sequence,
+// so the streets and houses stay exactly as they were.
+function shroud(g, x, y, len, rng, vertical) { // a body wrapped in linen and bound with rope, 3 px thick
+  const P = (a, b, c) => vertical ? px1(g, x + b, y + a, c) : px1(g, x + a, y + b, c);
+  for (let a = 0; a < len; a++) for (let b = 0; b < 3; b++) P(a, b, b === 0 ? '#d8d0bc' : b === 1 ? '#bdb4a0' : '#8a8270');
+  P(0, 0, '#bdb4a0'); P(len - 1, 0, '#bdb4a0'); P(0, 2, '#6e6656'); P(len - 1, 2, '#6e6656');
+  for (const r of [2, 5, 8]) if (r < len - 1) for (let b = 0; b < 3; b++) P(r, b, ['#6a5a40', '#5a4a36', '#4a3c2c'][b]);
+  if (rng() < 0.35) { P(len, 1, '#b49ad6'); P(len, 2, '#8f76b0'); } // a plague-grey foot
+  if (vertical) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 3, y + 1, 1, len); } else { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 1, y + 3, len, 1); }
+}
+function lime(g, cx, cy, size, rng) { // quicklime scattered over the dead: chalky white patches
+  blob(rng, cx, cy, size, (bx, by) => { if (!isGround(bx, by) && !(tileAt(bx, by) === T.GRASS)) return; g.globalAlpha = 0.35 + rng() * 0.35; px1(g, bx, by, rng() < 0.7 ? '#d6d2c4' : '#efece2'); g.globalAlpha = 1; });
+}
+function drawPestHouse(g) {
+  const rng = mulberry32(LEVEL.seed * 13 + 5);
+  const fronts = []; // street-facing house fronts: [x, y (the street just below), width]
+  for (const r of roofs) if (at(r.x, r.y + r.h) === T.STREET && r.w >= 2) fronts.push([r.x * TILE, (r.y + r.h) * TILE, r.w * TILE]);
+  if (THEME.dead) {
+    for (const [x, y, w] of fronts) for (let fx = x + 6; fx < x + w - 16; fx += 14 + (rng() * 20 | 0)) { // laid out along the house fronts
+      if (rng() < 0.45) continue;
+      const n = 1 + (rng() < 0.4) + (rng() < 0.15);
+      for (let k = 0; k < n; k++) shroud(g, fx + k * 2, y + 4 + k * 4, 10 + (rng() * 3 | 0), rng, false);
+      if (rng() < 0.5) lime(g, fx + 6, y + 8, 7, rng);
+    }
+    for (let by = 0; by < BLOCKS_Y; by++) for (let bx = 0; bx < BLOCKS_X; bx++) { // plague pits in the churchyards
+      const x0 = blockX0(bx), y0 = blockX0(by);
+      if (at(x0, y0) !== T.GRASS && at(x0, y0) !== T.TREE) continue;
+      for (const [ox, oy] of [[14, 62], [58, 16]]) {
+        const px = x0 * TILE + ox, py = y0 * TILE + oy, pw = 24, ph = 14;
+        g.fillStyle = '#5a4630'; g.fillRect(px - 3, py - 3, pw + 6, ph + 6); // spoil heaped round it
+        g.fillStyle = '#7a6444'; g.fillRect(px - 3, py - 3, pw + 6, 2);
+        g.fillStyle = '#1a120c'; g.fillRect(px, py, pw, ph);
+        g.fillStyle = '#2a1e14'; g.fillRect(px, py, pw, 2);
+        for (let k = 0; k < 4; k++) shroud(g, px + 2 + (rng() * 8 | 0), py + 3 + k * 3 - (k > 2), 10 + (rng() * 4 | 0), rng, false);
+        lime(g, px + pw / 2, py + ph / 2, 11, rng);
+        g.fillStyle = '#6b4f33'; for (let k = 0; k < 9; k++) px1(g, px + pw + 4 + (k >> 1), py - 6 + k, '#6b4f33'); // a spade stuck in the spoil
+        g.fillStyle = '#8a8a8e'; g.fillRect(px + pw + 8, py + 3, 3, 3);
+      }
+    }
+    for (let i = 0, made = 0; i < 400 && made < 5; i++) { // dead-carts waiting at the kerb, piled with bodies
+      const [x, y, w] = pick(rng, fronts), cx = x + 10 + (rng() * Math.max(1, w - 40) | 0), cy = y + 3;
+      if (!isGround(cx, cy + 14) || !isGround(cx + 26, cy + 14)) continue; made++;
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(cx + 2, cy + 13, 24, 3);
+      g.fillStyle = '#4a3220'; g.fillRect(cx, cy + 4, 22, 8); g.fillStyle = '#6b4a30'; g.fillRect(cx, cy + 4, 22, 2); g.fillStyle = '#2e2016'; g.fillRect(cx, cy + 11, 22, 1);
+      for (let k = 0; k < 3; k++) shroud(g, cx + 2 + k * 2, cy + 1 + k * 2, 14, rng, false);
+      for (const wx of [cx + 3, cx + 15]) { g.fillStyle = '#2a1e14'; g.fillRect(wx, cy + 10, 5, 5); g.fillStyle = '#6b4f33'; g.fillRect(wx + 1, cy + 11, 3, 3); px1(g, wx + 2, cy + 12, '#2a1e14'); }
+      g.fillStyle = '#5a4028'; g.fillRect(cx + 22, cy + 7, 7, 1); g.fillRect(cx + 22, cy + 10, 7, 1); // shafts
+    }
+  }
+  if (THEME.quarantine) {
+    for (const [x, y, w] of fronts) for (let fx = x + 8; fx < x + w - 8; fx += 20 + (rng() * 24 | 0)) {
+      const r = rng();
+      if (r < 0.28) { // a yellow plague flag on a pole jutting from the wall
+        const wy = y - 3; // from low on the wall, out over the street
+        for (let k = 0; k < 6; k++) px1(g, fx + k, wy - (k >> 1), '#3a2a18');
+        g.fillStyle = '#e0b830'; g.fillRect(fx + 5, wy - 2, 5, 5); g.fillStyle = '#b08a1e'; g.fillRect(fx + 5, wy + 2, 5, 1); g.fillRect(fx + 9, wy - 2, 1, 5);
+        px1(g, fx + 10, wy, '#e0b830'); px1(g, fx + 10, wy + 1, '#b08a1e'); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(fx + 6, wy + 4, 5, 1);
+      } else if (r < 0.5) { // a posted order: "Lord have mercy upon us" in tiny red script
+        g.fillStyle = '#e4dcc6'; g.fillRect(fx, y - 9, 4, 5); g.fillStyle = '#a8322c'; px1(g, fx + 1, y - 8, '#a8322c'); g.fillRect(fx + 1, y - 7, 2, 1); px1(g, fx + 2, y - 6, '#a8322c');
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(fx + 4, y - 8, 1, 5);
+      }
+    }
+    for (let i = 0, made = 0; i < 600 && made < 18; i++) { // wooden barriers: an X-trestle with a rail, set against a wall
+      const [x, y, w] = pick(rng, fronts), bx = x + 6 + (rng() * Math.max(1, w - 30) | 0), by = y + 2;
+      if (!isGround(bx, by + 8) || !isGround(bx + 18, by + 8)) continue; made++;
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(bx + 1, by + 9, 18, 2);
+      for (const tx of [bx, bx + 14]) for (let k = 0; k < 7; k++) { px1(g, tx + k * 0.6 | 0, by + 2 + k, '#5a4028'); px1(g, tx + 4 - (k * 0.6 | 0), by + 2 + k, '#4a3420'); }
+      g.fillStyle = '#7a5a3a'; g.fillRect(bx, by + 3, 19, 2); g.fillStyle = '#a07a4a'; g.fillRect(bx, by + 3, 19, 1);
+      for (let k = 0; k < 19; k += 6) { g.fillStyle = '#a8322c'; g.fillRect(bx + k, by + 3, 3, 2); } // red bands: keep out
+    }
+  }
+  if (THEME.miasma) { // crows on the roofs and in the streets, picking at what's there
+    for (let i = 0; i < 70; i++) {
+      const x = rng() * MAP_W * TILE | 0, y = rng() * MAP_H * TILE | 0;
+      const c = '#141216', h = '#2c2a34';
+      px1(g, x, y, c); px1(g, x + 1, y, c); px1(g, x + 2, y, c); px1(g, x + 1, y - 1, c); px1(g, x + 3, y - 1, c); px1(g, x - 1, y + 1, c); px1(g, x + 1, y, h); px1(g, x + 4, y - 1, '#5a5048');
+    }
+  }
+}
+
 // The Midsummer Fair: strings of pennants across the streets.
 function drawBunting(g, rng) {
   const FLAGS = ['#c0443a', '#e8d070', '#3a6aa8', '#ece4cf', '#3f8a4a'];
@@ -791,7 +874,7 @@ function drawBareTree(g, cx, cy, rng) {
   if (THEME.snow) for (let i = -3; i <= 3; i++) { treePut(g, Math.round(cx) + i, Math.round(cy) + 4, '#e8eef2'); if (Math.abs(i) < 2) treePut(g, Math.round(cx) + i, Math.round(cy) + 5, '#d4dee6'); } // a drift at the foot
 }
 function drawTree(g, cx, cy, rng) {
-  if (THEME.snow || rng() < (THEME.laundry ? 0.6 : 0.3)) drawBareTree(g, cx, cy, rng);
+  if (THEME.snow || rng() < (THEME.laundry ? 0.6 : 0.3) || THEME.miasma) drawBareTree(g, cx, cy, rng); // V36: only dead trees in the miasma
   else drawLeafyTree(g, cx, cy, rng);
 }
 
@@ -923,6 +1006,7 @@ function renderMap() {
   drawWell(g);
   // 9. trees
   for (const [tx, ty] of trees) drawTree(g, tx * TILE + 8, ty * TILE + 8, rng);
+  if (THEME.quarantine || THEME.dead || THEME.miasma) drawPestHouse(g); // V36: over the trees, so the pits aren't hidden
   // 10. whole-map colour grade for the theme (sea fog, winter chill)
   if (THEME.fog || THEME.tint) { g.fillStyle = THEME.fog || THEME.tint; g.fillRect(0, 0, W, H); }
   return c;

@@ -355,6 +355,7 @@ function render() {
     ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x + ox), Math.round(p.y + oy), p.size, p.size);
   }
   ctx.globalAlpha = 1;
+  if (THEME.miasma) drawMiasma(G, ox, oy); // V36
   if (THEME.night) drawNight(G, ox, oy);
   if (THEME.snow) drawSnowfall();
   if (THEME.rain) drawRain();
@@ -492,6 +493,21 @@ function drawNight(G, ox, oy) {
   for (const h of G.hunters) if (h.alive) light(h.x + ox, h.y - 6 + oy, 34); // hunters carry lanterns
   for (const c of G.citizens) if (c.infected) light(c.x + ox, c.y - 4 + oy, 12); // the sick glow
   ctx.drawImage(lightCanvas, 0, 0);
+}
+
+// V36: green miasma drifting slowly through the Pest House streets (soft blobs, world-anchored, so it stays put as you move).
+const MIASMA = Array.from({ length: 26 }, (_, i) => ({ x: (i * 197) % 1400, y: (i * 331) % 900, r: 40 + (i * 17) % 50, s: 3 + (i % 5), ph: i * 1.7 }));
+function drawMiasma(G, ox, oy) {
+  const W = MAP_W * TILE, H = MAP_H * TILE;
+  ctx.globalCompositeOperation = 'source-over';
+  for (const m of MIASMA) {
+    const x = ((m.x + G.time * m.s) % W + W) % W, y = m.y % H + Math.sin(G.time * 0.3 + m.ph) * 8;
+    const sx = x + ox, sy = y + oy;
+    if (sx < -m.r || sy < -m.r || sx > view.w + m.r || sy > view.h + m.r) continue;
+    ctx.globalAlpha = 0.2 + 0.07 * Math.sin(G.time * 0.5 + m.ph);
+    const gs = glowSprite(m.r, '#8ab43a'); ctx.drawImage(gs, Math.round(sx - gs.width / 2), Math.round(sy - gs.height / 2));
+  }
+  ctx.globalAlpha = 1;
 }
 
 // V7: snow falling over Frostgate (screen space, purely decorative).
