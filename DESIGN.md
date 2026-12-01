@@ -133,16 +133,16 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 ## 3c. Levels
 | # | Name | Theme | Townsfolk | Target | Start rats | Countdown (`decayInterval`) | Hunters (numbers) | ★★ / ★★★ under (R23) | Layout notes |
 |---|------|-------|-----------|--------|-----------|-----------|-----------|------|------|
-| 1 | The Market District | market | 90 | 60% | 8 | 1.5 s | none | 1:05 / 0:50 | Mixed blocks, a few alleys and churchyards |
-| 2 | The Docks | docks | 95 | 60% | 8 | 1.5 s | 12, 16 | 1:50 / 1:20 | A canal cuts the district in two; only 4 bridges cross it |
-| 3 | The Shambles | slums | 100 | 65% | 8 | 1.5 s | 14, 18, 22 | 2:30 / 2:00 | Most blocks split by alleys: a maze. **Sewers** from here on (R16) |
-| 4 | Frostgate | winter | 100 | 65% | 12 | 1.4 s | 14, 18, 22, 26 | 2:15 / 1:50 | Sewers |
-| 5 | The Palace Ward | night | 120 | 70% | 12 | 1.3 s | 16, 20, 24, 28, 32 | 2:40 / 2:15 | Dark: you only see what's lit. Sewers |
-| 6 | The Burning Quarter | ash | 125 | 70% | 14 | 1.3 s | 16, 20, 24, 28, 32 | 2:50 / 2:20 | **Sewers** (R16) + 26 street **fires** (R17) |
-| 7 | The Drowned Ward | flood | 130 | 70% | 14 | 1.35 s | 14, 18, 22, 26, 28 | 3:15 / 2:45 | Sewers + **floodwater** over ~40% of the streets, dry causeways (R18) |
-| 8 | The Walled Quarter | fort | 140 | 72% | 14 | 1.25 s | 14, 18, 22, 26, 30, 34 | 3:00 / 2:30 | Sewers + ~40 **portcullis gates** (R19) |
-| 9 | The Midsummer Fair | fair | 140 | 72% | 14 | 1.25 s | 14, 18, 22, 26, 30, 34 | 3:10 / 2:40 | Sewers + 4 **cart** routes (R20) |
-| 10 | The Cathedral Close | cathedral | 160 | 75% | 14 | 1.25 s | 14, 18, 22, 26, 28, 32 | 3:30 / 3:00 | Sewers + 14 fires + ~16 gates + 2 carts: everything at once |
+| 1 | The Market District | market | 90 | 60% | 8 | 1.5 s | none | 1:00 / 0:45 | Mixed blocks, a few alleys and churchyards |
+| 2 | The Docks | docks | 95 | 60% | 8 | 1.5 s | 12, 16 | 1:40 / 1:15 | A canal cuts the district in two; only 4 bridges cross it |
+| 3 | The Shambles | slums | 100 | 65% | 8 | 1.5 s | 14, 18, 22 | 2:05 / 1:35 | Most blocks split by alleys: a maze. **Sewers** from here on (R16) |
+| 4 | Frostgate | winter | 100 | 65% | 12 | 1.4 s | 14, 18, 22, 26 | 2:00 / 1:35 | Sewers |
+| 5 | The Palace Ward | night | 120 | 70% | 12 | 1.3 s | 16, 20, 24, 28, 32 | 2:10 / 1:40 | Dark: you only see what's lit. Sewers |
+| 6 | The Burning Quarter | ash | 125 | 70% | 14 | 1.3 s | 16, 20, 24, 28, 32 | 2:10 / 1:40 | **Sewers** (R16) + 26 street **fires** (R17) |
+| 7 | The Drowned Ward | flood | 130 | 70% | 14 | 1.35 s | 14, 18, 22, 26, 28 | 2:40 / 2:00 | Sewers + **floodwater** over ~40% of the streets, dry causeways (R18) |
+| 8 | The Walled Quarter | fort | 140 | 72% | 14 | 1.25 s | 14, 18, 22, 26, 30, 34 | 2:30 / 1:50 | Sewers + ~40 **portcullis gates** (R19) |
+| 9 | The Midsummer Fair | fair | 140 | 72% | 14 | 1.25 s | 14, 18, 22, 26, 30, 34 | 2:30 / 1:50 | Sewers + 4 **cart** routes (R20) |
+| 10 | The Cathedral Close | cathedral | 160 | 75% | 14 | 1.25 s | 14, 18, 22, 26, 28, 32 | 2:40 / 2:00 | Sewers + 14 fires + ~16 gates + 2 carts: everything at once |
 
 Hunters start at least 16 tiles from the swarm and at least 10 tiles from each other.
 
@@ -164,7 +164,7 @@ Results from the test bot (`tools/bot.js`): it plays a district headless, knows 
 | 9 | 3/10 | 2:18–3:23 | 1/10 |
 | 10 | 3/10 | 3:06–3:39 | 4/10 |
 
-Overall 59/100 now against 60/100 before: scattering townsfolk (R9) and the countdown reset after a feast (R5) roughly cancel out. Most losses on districts 6–10 still have 1–4 hunters left. The star goals (§3c) were set from these times: ★★ around the bot's typical winning time, ★★★ about 20% faster, which should take the sewers, powerups or a sharper route. The bot never uses the sewers or powerups, so a good player should beat it.
+Overall 59/100 now against 60/100 before: scattering townsfolk (R9) and the countdown reset after a feast (R5) roughly cancel out. Most losses on districts 6–10 still have 1–4 hunters left. The star goals (§3c) were first set from these times (★★ around the bot's typical winning time, ★★★ about 20% faster). On 2026-12-01 they were tightened because three stars came too easily: ★★★ is now about 25% under the bot's time in districts 1–5 and about a third under it in districts 6–10, which needs the sewers and powerups. The bot never uses the sewers or powerups, so a good player should beat it.
 
 Balance note: a pathfinding test bot wins Level 1 in about 1:45 with ~20 rats left, but the bot always knows where everyone is. The designer found the level too hard without that knowledge, which is why R12 (minimap) was added. Numbers unchanged pending a replay.
 
@@ -287,6 +287,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 ## 7. Change Log
 | Date | Change | Approved by |
 |------|--------|-------------|
+| 2026-12-01 | Star time goals tightened, most in districts 6–10 (R23, §3c) | Designer |
 | 2026-11-14 | Published townsfolk jobs (sweepers, water carriers, town criers; V29), window light (V30) and plague pyres (V31). Plague doctor left out of the jobs and kept for a future boss (§3e) | Designer |
 | 2026-11-14 | Built and mocked up, not yet published: townsfolk jobs (V29), window light (V30), plague pyres (V31) | Awaiting designer |
 | 2026-10-26 | Trees redrawn: leafy crowns of lit leaf clumps with an outline, trunk and shadow; bare trees with tapering, forking limbs; snow on branches in Frostgate (V28) | Designer |
