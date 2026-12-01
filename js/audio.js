@@ -268,21 +268,37 @@ INST.bell = (t, m, vol) => { // a tolling church bell: inharmonic partials with 
     const pg = actx.createGain(); pg.gain.value = a; pg.connect(g); voice('sine', hz(m) * r, t, 2.6, pg);
   }
 };
-// A16: the menu theme. "Ring a Ring o' Roses" as a slow, slightly out-of-tune music box over a dark pad,
-// a soft low pulse and a distant bell: the same tune as the chase music, before the plague takes hold.
-INST.box = (t, m, vol) => { // a music-box tine: a bright ping with a long, fading ring, a touch flat
-  const g = envGain(t, 0.003, vol, 0.01, 1.1), f = filt('lowpass', 5200); g.connect(f); f.connect(music.dry); f.connect(music.wet);
-  voice('sine', hz(m), t, 1.2, g, -9 + Math.random() * 6);
-  const g2 = envGain(t, 0.002, vol * 0.35, 0.005, 0.25); g2.connect(f); voice('triangle', hz(m) * 4.02, t, 0.3, g2);
+// A16: the menu theme, its own tune: a slow, dark pavane (the stately court dance of the 1500s) in D minor.
+// A recorder carries the melody over a lute picking out the chords, a low drone and a soft frame drum.
+// 16 bars of 6 eighths (two 8-bar phrases), looping.
+const MENU_TUNE = [ // [note, eighths], 6 eighths a bar
+  ['A4', 4], ['D5', 2], ['F5', 3], ['E5', 1], ['D5', 2], ['D5', 4], ['F5', 2], ['E5', 4], ['C5', 2],
+  ['D5', 2], ['F5', 2], ['A5', 2], ['G5', 3], ['F5', 1], ['E5', 2], ['E5', 4], ['C#5', 2], ['A4', 6],
+  ['A4', 2], ['D5', 2], ['F5', 2], ['A5', 4], ['G5', 2], ['G5', 2], ['E5', 2], ['C5', 2], ['F5', 4], ['D5', 2],
+  ['Bb4', 2], ['D5', 2], ['F5', 2], ['G5', 3], ['F5', 1], ['D5', 2], ['E5', 2], ['C#5', 2], ['E5', 2], ['D5', 6],
+];
+const MENU_STEPS = (() => { const map = {}; let t = 0; for (const [n, len] of MENU_TUNE) { map[t] = [NOTE_NUM(n), len]; t += len; } return map; })();
+const MENU_CHORDS = ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Gm', 'A', 'A', 'Dm', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A', 'Dm'];
+const MENU_TONES = { Dm: [50, 53, 57], Bb: [46, 50, 53], C: [48, 52, 55], Gm: [43, 46, 50], A: [45, 49, 52], F: [41, 45, 48] };
+INST.recorder = (t, m, dur, vol) => { // breathy, pure, with a slow vibrato that blooms on long notes
+  const g = envGain(t, 0.06, vol, Math.max(0.05, dur - 0.12), 0.18), f = filt('lowpass', 2600); g.connect(f); f.connect(music.dry); f.connect(music.wet);
+  const o = voice('sine', hz(m), t, dur + 0.25, g), o2 = voice('triangle', hz(m), t, dur + 0.25, g);
+  if (dur > 0.5) { const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(hz(m) * 0.012, t + dur); lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency); lfo.start(t); lfo.stop(t + dur + 0.3); }
+  const n = actx.createBufferSource(), nf = filt('bandpass', hz(m) * 2, 2), ng = envGain(t, 0.01, vol * 0.25, 0.02, 0.08); n.buffer = music.noise; n.connect(nf); nf.connect(ng); ng.connect(music.dry); n.start(t); n.stop(t + 0.15); // the breath at the start
+};
+INST.lute = (t, m, vol) => { // a plucked gut string: bright, then quickly mellowing
+  const g = envGain(t, 0.002, vol, 0.01, 0.9), f = actx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 1.5;
+  f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.35);
+  g.connect(f); f.connect(music.dry); f.connect(music.wet); voice('sawtooth', hz(m), t, 1.0, g, -4); voice('triangle', hz(m) * 2, t, 0.4, g);
 };
 function scheduleMenuStep(t, E) {
-  const V = CONFIG.musicVolume, s = music.step, bar = Math.floor(s / 6), pos = s % 6, chord = ACT_CHORDS[bar], tones = ACT_TONES[chord], root = ACT_ROOT[chord];
-  const mel = MELODY_STEPS[music.verse][s];
-  if (mel) INST.box(t, mel[0] + 12, V * 1.1);
-  if (pos === 0) { INST.pad(t, tones, E * 6, V * 0.22); INST.bass(t, root, E * 2.5, V * 1.4); }
-  if (pos === 3) INST.bass(t, root, E * 1.5, V * 0.9);               // a slow, heavy heartbeat under it
-  if (pos === 0 && bar % 3 === 0) INST.box(t, tones[0] + 24, V * 0.35); // a high, ghostly echo
-  if (s === 0 && music.verse === 0) INST.bell(t, 57, V * 1.1);        // a distant bell at the top of the tune
+  const V = CONFIG.musicVolume, s = music.step, bar = Math.floor(s / 6), pos = s % 6, chord = MENU_CHORDS[bar], tones = MENU_TONES[chord];
+  const mel = MENU_STEPS[s];
+  if (mel) INST.recorder(t, mel[0], mel[1] * E, V * 1.15);
+  INST.lute(t, pos === 0 ? tones[0] - 12 : tones[[0, 1, 2, 1, 2, 1][pos]] + (pos % 2 ? 0 : 12), V * (pos === 0 ? 0.9 : 0.55));
+  if (pos === 0) { INST.pad(t, [tones[0] - 12, tones[0] - 5], E * 6, V * 0.2); INST.kick(t, V * 1.6); }   // drone and a soft frame drum
+  if (pos === 3) INST.kick(t, V * 0.9);
+  if (s === 0) INST.bell(t, 62, V * 0.8);                                                                // a distant bell as it begins again
 }
 function scheduleBossStep(t, E) {
   const V = CONFIG.musicVolume, s = music.step, bar = s >> 3, pos = s & 7, chord = BOSS_CHORDS[bar], root = BOSS_ROOT[chord];
@@ -312,7 +328,7 @@ function stepMusic(horizon) {
     if (music.mode === 'menu') { // A16
       if (music.next > horizon) return;
       scheduleMenuStep(music.next, CONFIG.menuMusicEighth); music.next += CONFIG.menuMusicEighth;
-      if (++music.step >= 54) { music.step = 0; music.verse ^= 1; }
+      if (++music.step >= 96) music.step = 0;
       continue;
     }
     if (music.step % (music.boss ? 8 : 6) === 0) { // the tier (and the boss theme, A14) only change on a bar line

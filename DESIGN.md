@@ -147,7 +147,7 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 | A13 | **Infection cries** (with A12 on): each person infected cries out in one of seven ways: a pained "Ow!", a short startled "Aah!", a sick "Ugh", "Oh no!", a trembling whimper, a sharp gasp, or a little sob. Every kind comes in three voices from men, women, children, old men and old women (old voices quaver), 21 cries in all, and the same one never plays twice in a row. There is no cough. | Draft |
 | A14 | **The Plague Doctor's theme** (chosen from samples). While he is on screen, and for `bossMusicLinger` (4 s) after, the chase music switches at the next bar line to his theme: the "Dies irae" chant in 4/4 over a pounding A-minor bass with a flattened second, drums, a pad and a tolling church bell every other bar. It switches back the same way, with a cymbal crash each way. | Draft |
 | A15 | **The Doctor's sounds** (chosen from samples; only while he is on screen). A brass hand bell when he appears or rings for a hunter, cane taps as he walks, a grunt and a whoosh as he throws, a soft burst of smoke where a pomander lands, heavy breathing while he catches his breath, and a deep, mask-muffled roar when bitten. A laugh and a cure chime were tried and left out by the designer. | Draft |
-| A16 | **Menu theme.** On the title and district screens: "Ring a Ring o' Roses" as a slow, slightly out-of-tune music box (`menuMusicEighth`, 0.3 s per eighth) over a dark pad, a slow heavy pulse in the bass, a ghostly high echo and a distant bell at the top of each verse. It carries on between the title and district screens, stops for play (the chase music takes over) and for the end-of-level jingle. Uses the Music switch (A2). | Proposed |
+| A16 | **Menu theme.** On the title and district screens, its own tune (not the chase music's): a slow, dark **pavane** (the stately court dance of the 1500s) in D minor, 16 bars at `menuMusicEighth` (0.26 s per eighth). A breathy recorder plays the melody over a lute picking out the chords, a low drone, a soft frame drum and a distant bell each time it begins again. It carries on between the title and district screens, stops for play (the chase music takes over) and for the end-of-level jingle. Uses the Music switch (A2). (A music-box version of the chase tune was tried first; the designer asked for a different tune.) | Proposed |
 
 ## 3c. Levels
 | # | Name | Theme | Townsfolk | Target | Start rats | Countdown (`decayInterval`) | Hunters (numbers) | ★★ / ★★★ under (R23) | Layout notes |
@@ -292,7 +292,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 | `pomanderFlight` / `cloudRadius` / `cloudTime` | 1.2 s / 15 px / 4 s | Telegraph time; smoke reach; how long it lingers (B3) |
 | `bossBreathTime` | 2 s | His attack window after each throw (B4) |
 | `bossSummons` | 28, 34 | Hunters he rings for after his first and second bites (B6) |
-| `menuMusicEighth` | 0.3 s | Tempo of the menu theme (A16) |
+| `menuMusicEighth` | 0.26 s | Tempo of the menu theme (A16) |
 | `bossMusicEighth` / `bossMusicLinger` | 0.15 s / 4 s | Tempo of his theme; how long it keeps playing after he leaves the screen (A14) |
 | `gateCycle` / `gateWarn` / `gateShut` | 7 s / 3.6 s / 4.2 s | Gate cycle: up until `gateWarn`, dropping until `gateShut`, then shut (R19) |
 
