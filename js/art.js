@@ -459,7 +459,7 @@ function drawFacade(g, x, y, w, rng, opts = {}) {
   bays.forEach(([a, b], i) => {
     const mid = Math.floor((a + b) / 2);
     if (opts.stained) { drawStainedGlass(g, mid - 2, y + 3); return; }
-    if (i === doorBay) { drawDoor(g, mid - 2, y + H - 8, !opts.noCross && rng() < 0.15); doorX = mid; return; }
+    if (i === doorBay) { drawDoor(g, mid - 2, y + H - 8, !opts.noCross && rng() < (THEME.crosses || 0.15)); doorX = mid; return; }
     const r = rng();
     const kind = opts.lit ? 'lit' : r < 0.2 ? 'lit' : r < 0.2 + THEME.boarded ? 'boarded' : r < 0.9 ? 'dark' : null;
     if (kind) drawWindow(g, mid - 2, y + 4, kind, kind === 'dark' ? pick(rng, SHUTTERS) : null);

@@ -51,7 +51,7 @@ const HUNTER_DANGER = '#e0482c', HUNTER_PREY = '#3fd8f0'; // H1, H2: red = dange
 // H9: a prey hunter the swarm is only just big enough for flashes red and cyan, as a warning.
 const hunterWarning = h => !h.danger && game.rats.length - h.number <= CONFIG.hunterWarnMargin;
 const hunterRed = h => h.danger || (hunterWarning(h) && Math.floor(game.time * 6) % 2 === 0);
-const hunterCol = h => hunterRed(h) ? HUNTER_DANGER : HUNTER_PREY;
+const hunterCol = h => h.boss ? bossCol(h) : hunterRed(h) ? HUNTER_DANGER : HUNTER_PREY; // B4: the Doctor has his own colours
 const hunterSprites = {
   danger: HUNTER_FRAMES.map(f => spriteFrom(f, HUNTER_PAL, HUNTER_DANGER)),
   prey: HUNTER_FRAMES.map(f => spriteFrom(f, HUNTER_PAL, HUNTER_PREY)),
@@ -70,6 +70,13 @@ function spawnHunters() {
       out.push({ x, y, number, alive: true, mode: 'wander', danger: true, dx: 0, dy: 0, t: 0, frame: 0, anim: 0, flip: false });
       break;
     }
+  }
+  if (LEVEL.boss) for (let tries = 0; tries < 4000; tries++) { // B1: the Plague Doctor starts far from the well
+    const tx = 1 + (rng() * (MAP_W - 2) | 0), ty = 1 + (rng() * (MAP_H - 2) | 0);
+    if (at(tx, ty) !== T.STREET || bridges.has(ty * MAP_W + tx)) continue;
+    const x = tx * TILE + 8, y = ty * TILE + 8;
+    if (Math.hypot(x - START.x, y - START.y) < TILE * (tries < 3000 ? 22 : 14)) continue;
+    out.push(newBoss(x, y)); break;
   }
   return out;
 }
@@ -101,6 +108,7 @@ function updateHunters(dt) {
   const n = G.rats.length;
   for (const h of G.hunters) {
     if (!h.alive || h.dying) continue;
+    if (h.boss) { if (updateBoss(h, dt)) return; continue; } // B1-B6 (js/boss.js)
     const danger = n < h.number; // H3 + H6: equal or more rats makes him prey
     if (h.stun > 0) { // R16: knocked down by the swarm bursting out of the sewer: he can't move or catch anyone
       h.stun -= dt; h.danger = danger;
@@ -192,11 +200,12 @@ function updateFeast(dt) {
   }
   stepFx(dt);
   if (F.t >= T) { // the skeleton is gone: back to the game, with the bounty
-    h.alive = false; h.dying = false; G.huntersKilled++; hunterBanner(G); // R26 awardPoints(CONFIG.pointsPerHunter); // P1
+    h.alive = false; h.dying = false; G.huntersKilled++; hunterBanner(G, h); // R26 awardPoints(CONFIG.pointsPerHunter); // P1
     G.decayTimer = 0; // R5: eating a hunter restarts the die-off countdown, like an infection
-    for (let i = 0; i < CONFIG.hunterBounty; i++) G.rats.push(newRat(h.x + (Math.random() - .5) * 8, h.y + (Math.random() - .5) * 8));
+    const bounty = h.boss ? CONFIG.bossBounty : CONFIG.hunterBounty;
+    for (let i = 0; i < bounty; i++) G.rats.push(newRat(h.x + (Math.random() - .5) * 8, h.y + (Math.random() - .5) * 8));
     G.peak = Math.max(G.peak, G.rats.length);
-    G.texts.push({ x: h.x - 3, y: h.y - 18, text: '+' + CONFIG.hunterBounty, col: PLAGUE, life: 1.1 });
+    G.texts.push({ x: h.x - 3, y: h.y - 18, text: '+' + bounty, col: PLAGUE, life: 1.1 });
     G.trail = [{ x: G.rats[0].x, y: G.rats[0].y }];
     G.feast = null;
     sfx.bonus();
@@ -221,6 +230,7 @@ function drawFeast(ox, oy) {
 }
 
 function drawHunter(h, ox, oy) {
+  if (h.boss) return drawBoss(h, ox, oy);
   let shake = 0;
   if (h.dying) {
     const k = game.feast.t / CONFIG.feastTime;
@@ -248,6 +258,6 @@ function drawHunter(h, ox, oy) {
   else ctx.drawImage(s, x, y);
 }
 function drawHunterNumber(h, ox, oy) { // H1: his number floats over his head
-  const t = String(h.number), x = Math.round(h.x + ox - (t.length * 4 - 1) / 2), y = Math.round(h.y - 23 + oy);
+  const t = String(h.number), x = Math.round(h.x + ox - (t.length * 4 - 1) / 2), y = Math.round(h.y - (h.boss ? 31 : 23) + oy);
   pixText(ctx, t, x, y, hunterCol(h));
 }

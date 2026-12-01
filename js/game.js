@@ -198,6 +198,7 @@ function update(dt) {
   if (wk >= 0.5 && !G.beat) { G.beat = true; sfx.heart(); } else if (wk < 0.5) G.beat = false;
 
   updateHazards(dt);
+  updatePomanders(dt); // B3
   updateHunters(dt);
   if (state !== 'playing') return;
 
@@ -299,6 +300,7 @@ function render() {
   }
   ctx.globalAlpha = 1;
   drawHazards(G, ox, oy);
+  drawBossAura(G, ox, oy); // B2
 
   if (G.rats[0]) { // miasma under the lead rat
     const pulse = 9 + Math.round(Math.sin(G.time * 5));
@@ -345,6 +347,7 @@ function render() {
       if (c.job) drawJob(c, x, y, W, H, false);
     }
   }
+  drawClouds(G, ox, oy); drawPomanders(G, ox, oy); // B3
   for (const p of G.particles) {
     ctx.globalAlpha = Math.max(0, p.life / p.max);
     ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x + ox), Math.round(p.y + oy), p.size, p.size);
@@ -358,6 +361,7 @@ function render() {
   if (vignette) ctx.drawImage(vignette, 0, 0);
   drawWarning(G);
   drawHunterArrows(G, -G.cam.x, -G.cam.y);
+  drawBossBar(G); // B7
 }
 
 // V22: screen shake and phone vibration for big moments (catches, feasts, bursts, deaths), if switched on.

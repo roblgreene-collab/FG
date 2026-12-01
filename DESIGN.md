@@ -78,6 +78,18 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 | H8 | **Arrows to the hunters.** At all times, every living hunter who is off screen gets a small bobbing arrow at the edge of the play area pointing toward him, in his colour (red dangerous, cyan prey) with his number beside it. The arrow is a pixel-art arrowhead in the icon style (V25): ink outline, lit edge and shaded edge, drawn for 32 directions so it stays crisp. Hunters on screen get no arrow. | Draft |
 | H9 | **Warning flash.** A prey (cyan) hunter flashes red and cyan (about 3 times a second) while the swarm is only `hunterWarnMargin` (3) rats or fewer above his number, so losing a few more rats would turn him dangerous. His outline, his number, his arrow (H8) and his minimap square all flash together; he stops flashing once the swarm grows clear of him, and turns solid red if it drops below his number. | Draft |
 
+### The Plague Doctor (boss of District 11; mechanics chosen by the designer, numbers tuned with the bot)
+| ID | Rule | Status |
+|----|------|--------|
+| B1 | **The boss.** District 11, The Pest House, has the **Plague Doctor**: about 1.6× a townsperson's size, dark cloak, wide-brimmed hat, white beaked mask with red glass eyes, a cane. He starts at least 22 tiles from the well. He counts as a hunter for the number over his head (`bossNumber`, **44**), the edge arrow (H8), the minimap (H2) and the win rule: the district is taken only with the target % **and** every hunter eaten **and** the Doctor dead. The first time he comes on screen he rings his bell and a banner introduces him. | Proposed |
+| B2 | **He cures the sick.** Every infected townsperson within `cureRadius` (26 px) of him slowly gets better: after `cureTime` (3 s) near him they turn healthy again and the infected % drops (a "CURED" tag and sparkles; a faint ring shows his reach). Time near him adds up and is kept if they part. When he isn't busy with the swarm he walks (`bossWalkSpeed`, 30 px/s) to the biggest crowd of sick people. Cured people can be infected again. | Proposed |
+| B3 | **Herb-smoke pomanders.** When the swarm is on screen and within `bossThrowRange` (110 px), but not closer than `bossThrowMin` (28 px), he throws a pomander at where the Rat King is heading. It flies for `pomanderFlight` (1.2 s) while a **shadow grows where it will land, ringed by a blinking pale-yellow circle**, so it can always be dodged. It bursts into a cloud (`cloudRadius` 15 px) that lingers `cloudTime` (4 s) and kills rats inside it **one at a time** like a fire (one every `hazardBite`), never all at once. He throws every `bossThrowEvery` (4 s), and when the swarm first comes into range he throws within `bossReady` (1.5 s). He throws at small swarms too. | Proposed |
+| B4 | **Attack windows.** After each throw he stops for `bossBreathTime` (2 s) to catch his breath: he stands still, panting, can't catch anyone, and his outline, number and name flash cyan and white. **That is the only time he can be bitten** (also while knocked down by a sewer burst, R16), and only if the swarm is at least his number; any rat touching him then bites. Outside the windows a big swarm can touch him without effect: his outline is pale and he keeps about `bossKeepAway` (70 px) from it. While the swarm is smaller than his number he is red and **hunts it like a hunter** (H4, H5: he catches the Rat King by touching it), at `bossSpeed` (52 px/s). He flashes red as a warning when the swarm is only just big enough (H9). | Proposed |
+| B5 | **Three bites.** It takes `bossBites` (3) bites to kill him. Each bite costs the swarm `bossBiteCost` (5) rats (his cane), staggers him for `bossStaggerTime` (1.2 s) and pushes him back; then for `bossGrace` (3 s) he backs off and **can't catch anyone**, so a bite that leaves the swarm below his number isn't punished on the spot. Each bite makes him faster (+`bossSpeedPerBite`, 6 px/s) and throw sooner (−`bossThrowEveryPerBite`, 0.8 s). The third bite starts the feast (H7), worth `bossBounty` (15) rats, with a "The Doctor is dead!" banner. | Proposed |
+| B6 | **Bell summons.** Two ordinary hunters (16 and 22) answer his bell at the start (they walk the district like any hunters). After his first and second bites he rings again and one more arrives (`bossSummons`: 28, then 34), always at least 18 tiles from the swarm. | Proposed |
+| B7 | **Health bar.** While he lives, "THE PLAGUE DOCTOR" and three red segments (one per remaining bite) sit at the top of the play area. The name flashes cyan while he can be bitten. | Proposed |
+| B8 | **Campaign end.** The Pest House is the last district: taking it shows "The city has fallen". | Proposed |
+
 ## 3a. Visual Language
 | ID | Rule | Status |
 |----|------|--------|
@@ -143,11 +155,14 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 | 8 | The Walled Quarter | fort | 140 | 72% | 14 | 1.25 s | 14, 18, 22, 26, 30, 34 | 2:30 / 1:50 | Sewers + ~40 **portcullis gates** (R19) |
 | 9 | The Midsummer Fair | fair | 140 | 72% | 14 | 1.25 s | 14, 18, 22, 26, 30, 34 | 2:30 / 1:50 | Sewers + 4 **cart** routes (R20) |
 | 10 | The Cathedral Close | cathedral | 160 | 75% | 14 | 1.25 s | 14, 18, 22, 26, 28, 32 | 2:40 / 2:00 | Sewers + 14 fires + ~16 gates + 2 carts: everything at once |
+| 11 | The Pest House | pest (quarantined streets: many boarded windows and red-crossed doors, a sickly green tint, braziers) | 170 | 70% | 14 | 1.25 s | 16, 22 + the **Plague Doctor** (44), who summons 28 and 34 (B1–B6) | 2:50 / 2:10 | Boss district. Sewers + 8 pyres |
 
 Hunters start at least 16 tiles from the swarm and at least 10 tiles from each other.
 
 ## 3d. Balance Notes
 Results from the test bot (`tools/bot.js`): it plays a district headless, knows where everyone is, paths to the nearest healthy townsperson or killable hunter, keeps clear of dangerous hunters and hazards, and never uses the sewers or powerups. Newest results first.
+
+**District 11, the Plague Doctor (2026-12-01).** The bot was taught to dodge landing shadows and clouds, to bait a throw by standing 3–4 tiles off him once its swarm is 6 above his number, and to rush him during his breath. It times every bite perfectly, so people will find him harder than the bot does. Tuning steps: with 5 s between throws he rarely threw while a big swarm was near, so bites almost never happened (0/8 wins) → he now readies a throw as soon as the swarm comes in range (`bossReady`) and throws every 4 s. Curing one person at a time cured only ~10 a game → everyone in reach is cured together, over 3 s. A bite could leave the swarm under his number right next to him and get it caught at once → `bossGrace`. Number 40 gave 16/30 wins (53%) → **44 gives 14/30 (47%)**, winning times 2:33–3:38 (median about 3:08). Per game he cures about 17 people and the smoke kills about 10 rats. Losses were varied: running out of healthy townsfolk with him still alive, summoned hunters, the smoke; he caught the swarm in only 2 of 30. Star times 2:50 / 2:10 follow District 10's ratio to the bot's times.
 
 **2026-10-20 build (pause, stars, scatter, hunter countdown reset, district points; `tools/bot.js` fast mode, 10 games per district).** The bot now steps the game directly with no drawing, so 100 games take about 3 minutes. Same 10 games per district on the build from before these changes, for comparison:
 
@@ -208,7 +223,7 @@ On the first numbers (hunters up to 36–40, 12 start rats, a deadly fire or car
 ## 3e. Planned Mechanics (designer's ideas, NOT in the build yet)
 Status **Planned** = recorded for later; not built until the designer says so.
 
-- **Plague doctor boss** (designer's idea, to explore later): a plague doctor (dark cloak, wide-brimmed hat, white beak mask) as a boss. Details to come from the designer.
+- *(The plague doctor boss has moved into the rules: B1–B8.)*
 
 ## 4. Tunable Numbers
 All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a rule.
@@ -258,6 +273,16 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 | `spreaderSpeed` / `spreaderFuse` | 30 px/s / 8 s | Super spreader walking speed and time before bursting anyway (P3) |
 | `blastRadius` / `spreaderAvoid` | 30 px / 64 px | Burst reach; how close a super spreader makes hunters back away (P3) |
 | `boostCharges` / `boostTime` / `boostMult` | 3 / 3 s / 1.6 | Speed boost dashes, length and speed (P4) |
+| `bossNumber` / `bossBites` / `bossBiteCost` / `bossBounty` | 44 / 3 / 5 / 15 | The Doctor: swarm needed to bite, bites to kill, rats lost per bite, rats for eating him (B4, B5) |
+| `bossSpeed` / `bossSpeedPerBite` / `bossAwayMult` / `bossWalkSpeed` | 52 / +6 px/s / 0.9 / 30 px/s | Chasing or backing off; extra per bite; share of speed backing off; walking to the sick (B1, B2, B5) |
+| `bossKeepAway` / `bossBiteRadius` | 70 px / 12 px | Distance he keeps from a big swarm; how close to his body counts as a bite (B4) |
+| `bossStaggerTime` / `bossGrace` | 1.2 s / 3 s | Reeling after a bite; then backing off, unable to catch (B5) |
+| `cureRadius` / `cureTime` | 26 px / 3 s | His cure's reach; time near him to be cured (B2) |
+| `bossThrowEvery` / `bossThrowEveryPerBite` / `bossReady` | 4 s / −0.8 s / 1.5 s | Time between pomanders; sooner per bite; first throw when the swarm comes in range (B3) |
+| `bossThrowRange` / `bossThrowMin` | 110 px / 28 px | He throws at a swarm between these distances (B3) |
+| `pomanderFlight` / `cloudRadius` / `cloudTime` | 1.2 s / 15 px / 4 s | Telegraph time; smoke reach; how long it lingers (B3) |
+| `bossBreathTime` | 2 s | His attack window after each throw (B4) |
+| `bossSummons` | 28, 34 | Hunters he rings for after his first and second bites (B6) |
 | `gateCycle` / `gateWarn` / `gateShut` | 7 s / 3.6 s / 4.2 s | Gate cycle: up until `gateWarn`, dropping until `gateShut`, then shut (R19) |
 
 ## 5. Open Questions (need the designer's call)
@@ -287,6 +312,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 ## 7. Change Log
 | Date | Change | Approved by |
 |------|--------|-------------|
+| 2026-12-01 | Built, not yet published: District 11 The Pest House with the Plague Doctor boss (B1–B8; mechanics 1, 2, 3, 5, 6, 7 chosen by the designer), the 'pest' theme, a §3c row, tunables in §4 and a balance note in §3d. The plague doctor item left §3e | Awaiting designer |
 | 2026-12-01 | Star time goals tightened, most in districts 6–10 (R23, §3c) | Designer |
 | 2026-11-14 | Published townsfolk jobs (sweepers, water carriers, town criers; V29), window light (V30) and plague pyres (V31). Plague doctor left out of the jobs and kept for a future boss (§3e) | Designer |
 | 2026-11-14 | Built and mocked up, not yet published: townsfolk jobs (V29), window light (V30), plague pyres (V31) | Awaiting designer |

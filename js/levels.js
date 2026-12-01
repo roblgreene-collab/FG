@@ -36,6 +36,9 @@ const LEVELS = [
   { name: 'The Cathedral Close', theme: 'cathedral', seed: 10331, blocksX: 7, blocksY: 5, parkChance: 0.14, alleyChance: 0.3,
     tune: { population: 160, targetPercent: 75, startRats: 14, decayInterval: 1.25 }, stars: [160, 120], hunters: [14, 18, 22, 26, 28, 32],
     features: { sewers: true, gates: 0.3, fires: 14, carts: 2 } },
+  { name: 'The Pest House', theme: 'pest', seed: 11411, blocksX: 7, blocksY: 5, parkChance: 0.1, alleyChance: 0.3, boss: true, // B1: the Plague Doctor
+    tune: { population: 170, targetPercent: 70, startRats: 14, decayInterval: 1.25 }, stars: [170, 130], hunters: [16, 22],
+    features: { sewers: true, fires: 8 } },
 ];
 
 // Visual themes (V7). Material indexes refer to MATERIALS below.
@@ -67,6 +70,9 @@ const THEMES = {
   cathedral: { ground: 'flag', flag: { joint: '#2a2626', stones: ['#4e4a48', '#555150', '#484443', '#5a5654'] }, grime: [16, 12, 12, 0.6], filth: 'rgba(10,8,8,',
     sewer: false, stains: 100, puddles: 40, litter: 40, lamps: true, braziers: true,
     tint: 'rgba(170,40,40,.10)', materials: [7, 7, 1, 5], facades: ['stone', 'stone', 'brick'], holes: 0.1, boarded: 0.1, units: [32, 48] },
+  pest: { ground: 'cobble', cobble: { mortar: '#1e1d18', stones: ['#46443c', '#413f37', '#4b4940', '#3c3a33', '#44423a'] }, grime: [26, 30, 14, 1.1], filth: 'rgba(16,18,8,',
+    sewer: true, stains: 280, puddles: 60, litter: 220, braziers: true, smokeRoofs: 6, crosses: 0.6,
+    tint: 'rgba(110,150,50,.08)', materials: [1, 5, 2, 3], facades: ['timber', 'stone', 'brick'], holes: 0.3, boarded: 0.45, units: [24, 32, 40] },
 };
 
 let LEVEL = LEVELS[0], THEME = THEMES.market, levelIndex = 0;

@@ -146,9 +146,10 @@ function checkSwarmMilestones(G) { // R25: the first time each size is reached i
     if (G.rats.length >= n && !(G.milestones || (G.milestones = new Set())).has(n)) { G.milestones.add(n); banner(SWARM_NAMES[i] || `${n} rats!`, `${n} rats`); }
   });
 }
-function hunterBanner(G) { // R26: after each hunter is eaten
+function hunterBanner(G, h) { // R26: after each hunter is eaten
   const left = huntersLeft(G);
-  if (!left) banner('All hunters eaten!', targetMet(G) ? '' : 'Now spread the plague', 'all');
+  if (h && h.boss) banner('The Doctor is dead!', left ? `${left} hunter${left > 1 ? 's' : ''} left` : targetMet(G) ? '' : 'Now spread the plague', 'all'); // B5
+  else if (!left) banner('All hunters eaten!', targetMet(G) ? '' : 'Now spread the plague', 'all');
   else banner('Hunter eaten!', `${left} hunter${left > 1 ? 's' : ''} left`, 'hunt');
 }
 
@@ -246,6 +247,7 @@ function makeThumbs() {
 // Obstacles in a district, as short tags (the long text shows when a tag is tapped on the level card).
 function levelObstacles(lv) {
   const F = lv.features || {}, out = [];
+  if (lv.boss) out.push(['skull', 'Plague Doctor', `The Plague Doctor cures the sick near him and throws smoke at the swarm: dodge the shadow where it will land. After each throw he stops to catch his breath. Only then, with at least ${BASE_CONFIG.bossNumber} rats, can you bite him. Three bites kill him, and he calls for more hunters as he weakens.`]);
   if (lv.canalBand !== undefined) out.push(['wave', 'Canal', 'A canal cuts the district in two. Only the bridges cross it.']);
   if (lv.alleyChance >= 0.7) out.push(['maze', 'Maze', 'Narrow alleys split almost every block.']);
   if (THEMES[lv.theme].night) out.push(['moon', 'Dark', 'Night has fallen. You only see what the lamps light.']);
@@ -258,7 +260,7 @@ function levelObstacles(lv) {
 }
 function renderLevelList() {
   $('levelList').innerHTML = LEVELS.map((lv, i) => {
-    const t = lv.tune, locked = i >= unlocked, done = i < unlocked - 1, nh = lv.hunters.length;
+    const t = lv.tune, locked = i >= unlocked, done = i < unlocked - 1, nh = lv.hunters.length + (lv.boss ? 1 : 0);
     const meta = locked
       ? `<span>${pxIcon('lock', '#a8987a', 2)}Take ${LEVELS[i - 1].name.replace(/^The /, '')}</span>`
       : `<span>${pxIcon('target', '#c05cff', 2)}${t.targetPercent}%</span><span>${nh ? pxIcon('skull', '#e0482c', 2) + nh : 'No hunters'}</span>` + levelObstacles(lv).map(([ic, nm]) => `<span>${pxIcon(ic, '#a8987a', 2)}${nm}</span>`).join('');
@@ -535,14 +537,14 @@ function showLevelCard() {
   $('lcName').textContent = lv.name;
   const tile = (v, k) => `<div class="m-stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   $('lcStats').innerHTML = tile(`${pxIcon('target', '#c05cff', 3)}${CONFIG.targetPercent}%`, `Infect ${Math.ceil(CONFIG.targetPercent * CONFIG.population / 100)}`)
-    + tile(`${pxIcon('skull', nh ? '#e0482c' : '#6a5a4a', 3)}${nh}`, nh ? lv.hunters.join(' · ') : 'No hunters')
+    + tile(`${pxIcon('skull', nh ? '#e0482c' : '#6a5a4a', 3)}${nh + (lv.boss ? 1 : 0)}`, nh ? lv.hunters.join(' · ') + (lv.boss ? ` · Dr ${CONFIG.bossNumber}` : '') : 'No hunters')
     + (F.sewers ? tile(pxIcon('grate', '#c05cff', 3), 'Sewers') : tile(`${pxIcon('rats', '#a8987a', 3)}${CONFIG.startRats}`, 'Rats'));
   const [g2, g3] = lv.stars, B = best[levelIndex]; // R23: the time goals for the stars, and the best so far
   $('lcGoals').innerHTML = `<span>${starRow(2, 2)} under <b>${fmtTime(g2)}</b></span><span>${starRow(3, 2)} under <b>${fmtTime(g3)}</b></span>`
     + (B ? `<span>Best <b>${fmtTime(B.time)}</b></span>` : '');
   const obs = levelObstacles(lv);
   $('lcList').innerHTML = obs.length
-    ? obs.map(([ic, nm], i) => `<button class="m-tag2" type="button" data-ob="${i}" aria-expanded="false">${pxIcon(ic, ic === 'grate' ? '#c05cff' : '#f0884a', 2)}${nm === 'Sewers' ? 'Find the key' : nm === 'Maze' ? 'Maze of alleys' : nm}<span class="i">i</span></button>`).join('')
+    ? obs.map(([ic, nm], i) => `<button class="m-tag2" type="button" data-ob="${i}" aria-expanded="false">${pxIcon(ic, ic === 'grate' ? '#c05cff' : nm === 'Plague Doctor' ? '#e0482c' : '#f0884a', 2)}${nm === 'Sewers' ? 'Find the key' : nm === 'Maze' ? 'Maze of alleys' : nm}<span class="i">i</span></button>`).join('')
     : `<span class="m-tag2" style="cursor:default">Open streets: learn the ropes</span>`;
   $('lcList').dataset.lv = levelIndex;
   $('lcInfo').hidden = true;
@@ -588,7 +590,7 @@ function endGame(won, reason) {
   $('endTitle').style.color = won ? 'var(--plague)' : 'var(--blood)';
   $('endFill').style.width = Math.min(100, pct) + '%'; $('endMark').style.left = CONFIG.targetPercent + '%';
   $('endCapL').innerHTML = `<b>${pct}%</b> infected`;
-  $('endCapR').textContent = won ? `in ${fmtTime(G.time)}` : reason === 'caught' ? `caught by hunter ${G.caughtBy.number}` : targetMet(G) ? `${left} hunter${left > 1 ? 's' : ''} left` : `needed ${CONFIG.targetPercent}%`;
+  $('endCapR').textContent = won ? `in ${fmtTime(G.time)}` : reason === 'caught' ? (G.caughtBy.boss ? 'caught by the Plague Doctor' : `caught by hunter ${G.caughtBy.number}`) : targetMet(G) ? `${left} hunter${left > 1 ? 's' : ''} left` : `needed ${CONFIG.targetPercent}%`;
   const all = G.huntersKilled === G.hunters.length;
   const tile = (v, k) => `<div class="m-stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   $('endFacts').innerHTML = tile(G.peak, 'Top swarm')

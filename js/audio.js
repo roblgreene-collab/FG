@@ -50,6 +50,9 @@ const sfx = {
   clank() { if (REAL()) playBank('clank', { vol: 0.3 }); else OLD_SFX.clank(); },
   key() { if (REAL()) playBank('keys', { vol: 0.35 }); else OLD_SFX.key(); },
   sewer() { if (REAL()) playBank('splash', { vol: 0.4 }); else OLD_SFX.sewer(); },
+  bell() { [0, 0.42].forEach(at => { tone(1046, 1040, at, 1.1, 'sine', 0.07); tone(2490, 2480, at, 0.6, 'sine', 0.025); tone(3320, 3300, at, 0.3, 'sine', 0.012); }); }, // B6: the Doctor's hand bell
+  toss() { tone(260, 760, 0, 0.16, 'triangle', 0.04); },                                                                // B3: a pomander thrown
+  puff() { if (REAL()) playBank('splatter', { vol: 0.22, rate: 0.55 }); else tone(200, 60, 0, 0.3, 'sawtooth', 0.05); },  // B3: it bursts into smoke
   blast() { if (REAL()) { playBank('splatter', { vol: 0.45 }); playBank('cry', { vol: 0.28, at: 0.35 }); playBank('cry', { vol: 0.24, at: 0.6 }); playBank('cry', { vol: 0.2, at: 0.9 }); } else OLD_SFX.blast(); },
 };
 

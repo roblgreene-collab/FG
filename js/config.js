@@ -64,6 +64,30 @@ const CONFIG = {
   boostCharges: 3,         // P4: dashes per purchase
   boostTime: 3,            // P4: seconds per dash
   boostMult: 1.6,          // P4: speed multiplier during a dash
+  bossNumber: 44,          // B4: swarm size needed to bite the Plague Doctor (smaller and he hunts it, H5)
+  bossBites: 3,            // B5: bites to kill him
+  bossBiteCost: 5,         // B5: rats lost to his cane with each bite
+  bossBounty: 15,          // B5: rats gained when he is eaten
+  bossStaggerTime: 1.2,    // B5: seconds he reels after a bite (can't be bitten again)...
+  bossGrace: 3,            // B5: ...then this many seconds backing off, unable to catch anyone
+  bossSpeed: 52,           // B1: px/s while chasing or keeping away...
+  bossSpeedPerBite: 6,     // B5: ...plus this much for each bite taken
+  bossAwayMult: 0.9,       // B1: share of that speed while backing away from a big swarm
+  bossWalkSpeed: 30,       // B2: px/s walking to the sick
+  bossKeepAway: 70,        // B1: px he tries to keep between himself and a big swarm
+  cureRadius: 26,          // B2: px, reach of his cure
+  cureTime: 3.0,           // B2: seconds near him to cure a sick person (everyone in reach at once)
+  bossThrowEvery: 4,       // B3: seconds between pomanders...
+  bossThrowEveryPerBite: 0.8,// B5: ...this much sooner for each bite taken
+  bossThrowRange: 110,     // B3: px, he throws at a swarm this close...
+  bossThrowMin: 28,        // B3: ...but not closer than this
+  bossReady: 1.5,          // B3: when the swarm first comes in range he throws within this many seconds
+  bossBiteRadius: 12,      // B4: px from the middle of his body that counts as a bite
+  pomanderFlight: 1.2,     // B3: seconds in the air: the landing shadow grows for this long
+  cloudRadius: 15,         // B3: px, reach of the herb smoke
+  cloudTime: 4,            // B3: seconds the smoke lingers (it kills one rat every hazardBite)
+  bossBreathTime: 2.0,     // B4: seconds he stands catching his breath after a throw (open to a bite)
+  bossSummons: [28, 34],   // B6: hunters he rings for after the first and second bites
 };
 
 const BASE_CONFIG = { ...CONFIG };
