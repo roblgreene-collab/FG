@@ -532,3 +532,4 @@ body.land #barHint { flex-direction: column; align-items: flex-start; gap: 8px; 
 .m-tag2[aria-expanded="true"], .hchip.hazLine.open, .hchip.ppChip.bump { box-shadow: 0 0 0 2px var(--plague), 0 0 8px var(--plague); }
 .hchip.hunters.done { box-shadow: 0 0 0 2px #5a8a3a; } .hchip.hunters.urgent { box-shadow: 0 0 0 2px #e0b040; }
 .m-card.on { outline: 3px solid var(--plague); outline-offset: 2px; }
+.m-endMsg { margin: 4px 4px 14px; font-size: 15px; line-height: 1.45; color: var(--parch); text-wrap: balance; } /* B8: the campaign ending */

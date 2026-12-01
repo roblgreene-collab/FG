@@ -211,11 +211,12 @@ function update(dt) {
   stepFx(dt);
 
   // R6 / R7: win needs the infection target AND every hunter eaten
-  if (targetMet(G) && huntersLeft(G) === 0) endGame(true);
+  if (LEVEL.boss ? bossDefeated(G) : targetMet(G) && huntersLeft(G) === 0) endGame(true); // B8: the last district is won by killing the Doctor
   else if (G.rats.length === 0) endGame(false);
 }
 const targetMet = G => G.infected * 100 >= CONFIG.targetPercent * CONFIG.population;
 const huntersLeft = G => G.hunters.filter(h => h.alive).length;
+const bossDefeated = G => G.hunters.some(h => h.boss && !h.alive);
 function stepFx(dt) {
   const G = game;
   for (const p of G.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }

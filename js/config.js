@@ -21,7 +21,6 @@ const CONFIG = {
   musicVolume: 0.03,       // A3: overall music level (each part is scaled from this)
   menuMusicEighth: 0.26,    // A16: seconds per eighth note in the menu theme
   bossMusicEighth: 0.15,   // A14: seconds per eighth note in the Plague Doctor's theme
-  bossMusicLinger: 4,      // A14: seconds his theme keeps playing after he leaves the screen
   infectRadius: 7,         // R3: px distance that counts as touching
   stickDeadZone: 0.15,     // R11: joystick deflection ignored near the centre (0-1)
   stickFullAt: 0.6,        // R11: deflection that gives full speed (0-1)

@@ -37,7 +37,7 @@ const LEVELS = [
     tune: { population: 160, targetPercent: 75, startRats: 14, decayInterval: 1.25 }, stars: [160, 120], hunters: [14, 18, 22, 26, 28, 32],
     features: { sewers: true, gates: 0.3, fires: 14, carts: 2 } },
   { name: 'The Pest House', theme: 'pest', seed: 11411, blocksX: 7, blocksY: 5, parkChance: 0.1, alleyChance: 0.3, boss: true, // B1: the Plague Doctor
-    tune: { population: 170, targetPercent: 70, startRats: 14, decayInterval: 1.25 }, stars: [170, 130], hunters: [16, 22],
+    tune: { population: 170, targetPercent: 70, startRats: 14, decayInterval: 1.25 }, stars: [105, 80], hunters: [16, 22],
     features: { sewers: true, fires: 8 } },
 ];
 

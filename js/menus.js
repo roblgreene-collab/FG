@@ -15,6 +15,10 @@ function updateHud() {
     $('swarmBox').classList.toggle('low', G.rats.length <= 3);
   }
   const left = huntersLeft(G), met = targetMet(G), hk = left + '/' + met;
+  if (hudCache.hk !== hk && LEVEL.boss) { // B8: in the last district only the Doctor matters
+    hudCache.hk = hk; const el = $('huntersLeft'); el.hidden = false;
+    el.innerHTML = pxIcon('skull', '#e0482c', 2) + 'Kill the Doctor'; el.classList.remove('urgent', 'done');
+  }
   if (hudCache.hk !== hk) {
     hudCache.hk = hk;
     const el = $('huntersLeft');
@@ -148,7 +152,7 @@ function checkSwarmMilestones(G) { // R25: the first time each size is reached i
 }
 function hunterBanner(G, h) { // R26: after each hunter is eaten
   const left = huntersLeft(G);
-  if (h && h.boss) banner('The Doctor is dead!', left ? `${left} hunter${left > 1 ? 's' : ''} left` : targetMet(G) ? '' : 'Now spread the plague', 'all'); // B5
+  if (h && h.boss) banner('The Doctor is dead!', '', 'all'); // B5
   else if (!left) banner('All hunters eaten!', targetMet(G) ? '' : 'Now spread the plague', 'all');
   else banner('Hunter eaten!', `${left} hunter${left > 1 ? 's' : ''} left`, 'hunt');
 }
@@ -197,7 +201,7 @@ function loadLevel(i) {
   levelIndex = i; LEVEL = LEVELS[i]; THEME = THEMES[LEVEL.theme];
   Object.assign(CONFIG, BASE_CONFIG, LEVEL.tune, dbg.override || {});
   if (loadedLevel !== i) { buildMap(LEVEL); mapCanvas = renderMap(); loadedLevel = i; }
-  $('target').style.left = CONFIG.targetPercent + '%';
+  $('target').style.left = CONFIG.targetPercent + '%'; $('target').hidden = !!LEVEL.boss; // B8: no infection target in the last district
 }
 // V21 + V25: menu and HUD icons (drawn in js/icons.js).
 const pxIcon = (name, col, s = 3) => drawIcon(name, col, s);
@@ -263,7 +267,7 @@ function renderLevelList() {
     const t = lv.tune, locked = i >= unlocked, done = i < unlocked - 1, nh = lv.hunters.length + (lv.boss ? 1 : 0);
     const meta = locked
       ? `<span>${pxIcon('lock', '#a8987a', 2)}Take ${LEVELS[i - 1].name.replace(/^The /, '')}</span>`
-      : `<span>${pxIcon('target', '#c05cff', 2)}${t.targetPercent}%</span><span>${nh ? pxIcon('skull', '#e0482c', 2) + nh : 'No hunters'}</span>` + levelObstacles(lv).map(([ic, nm]) => `<span>${pxIcon(ic, '#a8987a', 2)}${nm}</span>`).join('');
+      : `<span>${pxIcon('target', '#c05cff', 2)}${lv.boss ? 'Boss' : t.targetPercent + '%'}</span><span>${nh ? pxIcon('skull', '#e0482c', 2) + nh : 'No hunters'}</span>` + levelObstacles(lv).map(([ic, nm]) => `<span>${pxIcon(ic, '#a8987a', 2)}${nm}</span>`).join('');
     const end = best[i] ? `<span class="stars">${starRow(best[i].stars, 2)}</span>` : done ? pxIcon('check', '#9cff3a', 3) : i === selected && !locked ? pxIcon('play', '#c05cff', 4) : locked ? pxIcon('lock', '#6a5a4a', 3) : '';
     return `<button class="m-card m-panel${i === selected ? ' on' : ''}" type="button" data-i="${i}" ${locked ? 'disabled' : ''}>
       <span class="m-thumb" style="${thumbs[i] ? `background-image:url(${thumbs[i]})` : ''}"><span class="num">${i + 1}</span></span>
@@ -536,7 +540,8 @@ function showLevelCard() {
   $('lcEyebrow').textContent = `District ${levelIndex + 1} of ${LEVELS.length}`;
   $('lcName').textContent = lv.name;
   const tile = (v, k) => `<div class="m-stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
-  $('lcStats').innerHTML = tile(`${pxIcon('target', '#c05cff', 3)}${CONFIG.targetPercent}%`, `Infect ${Math.ceil(CONFIG.targetPercent * CONFIG.population / 100)}`)
+  $('lcStats').innerHTML = (lv.boss ? tile(`${pxIcon('target', '#e0482c', 3)}${CONFIG.bossBites}`, 'Bites to win') // B8
+    : tile(`${pxIcon('target', '#c05cff', 3)}${CONFIG.targetPercent}%`, `Infect ${Math.ceil(CONFIG.targetPercent * CONFIG.population / 100)}`))
     + tile(`${pxIcon('skull', nh ? '#e0482c' : '#6a5a4a', 3)}${nh + (lv.boss ? 1 : 0)}`, nh ? lv.hunters.join(' · ') + (lv.boss ? ` · Dr ${CONFIG.bossNumber}` : '') : 'No hunters')
     + (F.sewers ? tile(pxIcon('grate', '#c05cff', 3), 'Sewers') : tile(`${pxIcon('rats', '#a8987a', 3)}${CONFIG.startRats}`, 'Rats'));
   const [g2, g3] = lv.stars, B = best[levelIndex]; // R23: the time goals for the stars, and the best so far
@@ -586,15 +591,18 @@ function endGame(won, reason) {
   }
   // V3 + V21: headline, a progress bar against the target, three tiles, the Bill of Mortality folded away
   $('endEyebrow').textContent = `District ${levelIndex + 1} · ${LEVEL.name}`;
-  $('endTitle').textContent = won ? (last ? 'The city has fallen' : 'District taken') : reason === 'caught' ? 'Caught!' : left && targetMet(G) ? 'Hunters escaped' : 'Swarm died out';
+  $('endTitle').textContent = won ? (last ? 'Region complete' : 'District taken') : reason === 'caught' ? 'Caught!' : left && targetMet(G) && !LEVEL.boss ? 'Hunters escaped' : 'Swarm died out';
+  $('endMsg').hidden = !(won && last); // B8: the campaign ending
+  $('endMark').hidden = !!LEVEL.boss; $('endFill').parentElement.hidden = !!LEVEL.boss;
   $('endTitle').style.color = won ? 'var(--plague)' : 'var(--blood)';
   $('endFill').style.width = Math.min(100, pct) + '%'; $('endMark').style.left = CONFIG.targetPercent + '%';
   $('endCapL').innerHTML = `<b>${pct}%</b> infected`;
-  $('endCapR').textContent = won ? `in ${fmtTime(G.time)}` : reason === 'caught' ? (G.caughtBy.boss ? 'caught by the Plague Doctor' : `caught by hunter ${G.caughtBy.number}`) : targetMet(G) ? `${left} hunter${left > 1 ? 's' : ''} left` : `needed ${CONFIG.targetPercent}%`;
+  $('endCapR').textContent = won ? `in ${fmtTime(G.time)}` : reason === 'caught' ? (G.caughtBy.boss ? 'caught by the Plague Doctor' : `caught by hunter ${G.caughtBy.number}`) : LEVEL.boss ? 'the Doctor lives' : targetMet(G) ? `${left} hunter${left > 1 ? 's' : ''} left` : `needed ${CONFIG.targetPercent}%`;
   const all = G.huntersKilled === G.hunters.length;
   const tile = (v, k) => `<div class="m-stat"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   $('endFacts').innerHTML = tile(G.peak, 'Top swarm')
-    + tile(G.hunters.length ? `${pxIcon('skull', all ? '#9cff3a' : '#e0482c', 3)}${G.huntersKilled}/${G.hunters.length}` : '—', 'Hunters')
+    + (LEVEL.boss ? tile(`${pxIcon('skull', bossDefeated(G) ? '#9cff3a' : '#e0482c', 3)}${bossDefeated(G) ? 'Dead' : 'Alive'}`, 'Plague Doctor') // B8
+      : tile(G.hunters.length ? `${pxIcon('skull', all ? '#9cff3a' : '#e0482c', 3)}${G.huntersKilled}/${G.hunters.length}` : '—', 'Hunters'))
     + tile(`${coinImg(16)}+${G.pointsEarned}`, 'Points');
   const bill = billOfMortality(G.infected);
   $('billBtn').hidden = !bill.length; $('bill').hidden = true; $('billBtn').setAttribute('aria-expanded', 'false'); $('billArrow').textContent = '▸';

@@ -95,7 +95,7 @@ function updateBoss(b, dt) {
   b.danger = n < b.number;
   const dK = Math.hypot(L.x - b.x, L.y - (b.y - 4));
   const onScreen = b.x > G.cam.x - 8 && b.x < G.cam.x + view.w + 8 && b.y > G.cam.y - 8 && b.y < G.cam.y + view.h + 8;
-  b.onScreen = onScreen; if (onScreen) G.bossSeenAt = G.time; // A14: his theme plays while he's in view
+  b.onScreen = onScreen; // A15: his sounds play only while he's in view
   if (onScreen && !b.seen) { b.seen = true; ringBell(b); banner('The Plague Doctor', 'Bite him only while he catches his breath', 'hunt'); }
   const touching = () => G.rats.some(r => Math.hypot(r.x - b.x, r.y - (b.y - 5)) < CONFIG.bossBiteRadius); // he is a big target
 
@@ -252,11 +252,10 @@ function updatePomanders(dt) {
   }
 }
 
-// A14: the boss theme plays while he is on screen and for a few seconds after, so it doesn't flicker.
+// A14: the normal music plays until the Doctor is first seen; from then on his theme plays for the rest of the district.
 function bossMusicWanted() {
   const G = game; if (state !== 'playing' || !G || G.intro) return false;
-  const b = G.hunters.find(h => h.boss && h.alive && !h.dying);
-  return !!b && G.bossSeenAt !== undefined && G.time - G.bossSeenAt < CONFIG.bossMusicLinger;
+  return G.hunters.some(h => h.boss && h.seen);
 }
 
 // ---------------------------------------------------------------------------
