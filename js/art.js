@@ -201,8 +201,8 @@ function drawScorch(g, mapRng) {
 }
 
 // V36: the Pest House, a district under quarantine. Three sets of detail, each switched on by the theme:
-// THEME.quarantine (yellow plague flags, posted orders, wooden barriers), THEME.dead (shrouded bodies laid out
-// for the dead-cart, lime, plague pits in the churchyards, parked dead-carts) and THEME.miasma (dead trees, crows;
+// THEME.quarantine (big red crosses on the doors, boarded windows nailed across, yellow plague flags, posted orders,
+// wooden barriers), THEME.dead (shrouded bodies laid out for the dead-cart, lime, parked dead-carts) and THEME.miasma (dead trees, crows;
 // the drifting green fog itself is drawn over the game in js/game.js). Drawn with their own random sequence,
 // so the streets and houses stay exactly as they were.
 function shroud(g, x, y, len, rng, vertical) { // a body wrapped in linen and bound with rope, 3 px thick
@@ -227,21 +227,6 @@ function drawPestHouse(g) {
       for (let k = 0; k < n; k++) shroud(g, fx + k * 2, y + 4 + k * 4, 10 + (rng() * 3 | 0), rng, false);
       if (rng() < 0.5) lime(g, fx + 6, y + 8, 7, rng);
     }
-    for (let by = 0; by < BLOCKS_Y; by++) for (let bx = 0; bx < BLOCKS_X; bx++) { // plague pits in the churchyards
-      const x0 = blockX0(bx), y0 = blockX0(by);
-      if (at(x0, y0) !== T.GRASS && at(x0, y0) !== T.TREE) continue;
-      for (const [ox, oy] of [[14, 62], [58, 16]]) {
-        const px = x0 * TILE + ox, py = y0 * TILE + oy, pw = 24, ph = 14;
-        g.fillStyle = '#5a4630'; g.fillRect(px - 3, py - 3, pw + 6, ph + 6); // spoil heaped round it
-        g.fillStyle = '#7a6444'; g.fillRect(px - 3, py - 3, pw + 6, 2);
-        g.fillStyle = '#1a120c'; g.fillRect(px, py, pw, ph);
-        g.fillStyle = '#2a1e14'; g.fillRect(px, py, pw, 2);
-        for (let k = 0; k < 4; k++) shroud(g, px + 2 + (rng() * 8 | 0), py + 3 + k * 3 - (k > 2), 10 + (rng() * 4 | 0), rng, false);
-        lime(g, px + pw / 2, py + ph / 2, 11, rng);
-        g.fillStyle = '#6b4f33'; for (let k = 0; k < 9; k++) px1(g, px + pw + 4 + (k >> 1), py - 6 + k, '#6b4f33'); // a spade stuck in the spoil
-        g.fillStyle = '#8a8a8e'; g.fillRect(px + pw + 8, py + 3, 3, 3);
-      }
-    }
     for (let i = 0, made = 0; i < 400 && made < 5; i++) { // dead-carts waiting at the kerb, piled with bodies
       const [x, y, w] = pick(rng, fronts), cx = x + 10 + (rng() * Math.max(1, w - 40) | 0), cy = y + 3;
       if (!isGround(cx, cy + 14) || !isGround(cx + 26, cy + 14)) continue; made++;
@@ -255,14 +240,23 @@ function drawPestHouse(g) {
   if (THEME.quarantine) {
     for (const [x, y, w] of fronts) for (let fx = x + 8; fx < x + w - 8; fx += 20 + (rng() * 24 | 0)) {
       const r = rng();
-      if (r < 0.28) { // a yellow plague flag on a pole jutting from the wall
-        const wy = y - 3; // from low on the wall, out over the street
-        for (let k = 0; k < 6; k++) px1(g, fx + k, wy - (k >> 1), '#3a2a18');
-        g.fillStyle = '#e0b830'; g.fillRect(fx + 5, wy - 2, 5, 5); g.fillStyle = '#b08a1e'; g.fillRect(fx + 5, wy + 2, 5, 1); g.fillRect(fx + 9, wy - 2, 1, 5);
-        px1(g, fx + 10, wy, '#e0b830'); px1(g, fx + 10, wy + 1, '#b08a1e'); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(fx + 6, wy + 4, 5, 1);
-      } else if (r < 0.5) { // a posted order: "Lord have mercy upon us" in tiny red script
-        g.fillStyle = '#e4dcc6'; g.fillRect(fx, y - 9, 4, 5); g.fillStyle = '#a8322c'; px1(g, fx + 1, y - 8, '#a8322c'); g.fillRect(fx + 1, y - 7, 2, 1); px1(g, fx + 2, y - 6, '#a8322c');
-        g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(fx + 4, y - 8, 1, 5);
+      if (r < 0.4) { // a yellow plague flag on a long pole jutting from the wall
+        const wy = y - 4;
+        for (let k = 0; k < 9; k++) { px1(g, fx + k, wy - (k >> 1), '#3a2a18'); px1(g, fx + k, wy - (k >> 1) + 1, '#241a10'); }
+        px1(g, fx + 9, wy - 5, '#c9a560');                                                   // brass finial
+        g.fillStyle = '#1a140f'; g.fillRect(fx + 7, wy - 5, 10, 8);                           // outline
+        g.fillStyle = '#e8c030'; g.fillRect(fx + 8, wy - 4, 8, 6);
+        g.fillStyle = '#fff0a0'; g.fillRect(fx + 8, wy - 4, 8, 1);
+        g.fillStyle = '#b08a1e'; g.fillRect(fx + 8, wy + 1, 8, 1); g.fillRect(fx + 15, wy - 4, 1, 6); px1(g, fx + 12, wy - 1, '#b08a1e'); // folds
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(fx + 9, wy + 4, 9, 1);
+      } else if (r < 0.62) { // a posted order nailed to the wall: a big red cross over lines of text
+        const nx = fx, ny = y - 11;
+        g.fillStyle = '#1a140f'; g.fillRect(nx - 1, ny - 1, 9, 11);
+        g.fillStyle = '#ece4cc'; g.fillRect(nx, ny, 7, 9); g.fillStyle = '#cfc4a6'; g.fillRect(nx, ny + 8, 7, 1);
+        g.fillStyle = '#b02a22'; g.fillRect(nx + 3, ny + 1, 1, 4); g.fillRect(nx + 2, ny + 2, 3, 1);
+        g.fillStyle = '#4a3c2c'; g.fillRect(nx + 1, ny + 6, 5, 1); g.fillRect(nx + 1, ny + 7, 3, 1);
+        px1(g, nx, ny, '#8a8a8e'); px1(g, nx + 6, ny, '#8a8a8e');
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(nx + 8, ny + 1, 1, 10);
       }
     }
     for (let i = 0, made = 0; i < 600 && made < 18; i++) { // wooden barriers: an X-trestle with a rail, set against a wall
@@ -468,6 +462,10 @@ function drawWindow(g, x, y, kind, shutter) { // 4x4, with a stone sill below an
   if (kind === 'boarded') {
     g.fillStyle = '#7a5b3b'; g.fillRect(x - 1, y, 6, 1); g.fillRect(x - 1, y + 2, 6, 1);
     g.fillStyle = '#5a4028'; g.fillRect(x - 1, y + 1, 6, 1); g.fillRect(x - 1, y + 3, 6, 1);
+    if (THEME.quarantine) { // V36: planks nailed across in an X, overlapping the frame
+      for (let k = 0; k < 7; k++) { px1(g, x - 1 + k, y - 1 + Math.round(k * 5 / 6), '#b08a58'); px1(g, x + 5 - k, y - 1 + Math.round(k * 5 / 6), '#a07a4a'); }
+      px1(g, x - 1, y - 1, '#2a221c'); px1(g, x + 5, y - 1, '#2a221c'); px1(g, x - 1, y + 4, '#2a221c'); px1(g, x + 5, y + 4, '#2a221c');
+    }
     return;
   }
   const glass = kind === 'lit' ? ['#d99a36', '#f4cc6a'] : ['#1b242a', '#4b6270'];
@@ -481,7 +479,11 @@ function drawDoor(g, x, y, cross) { // 5x8, arched, with a worn stone step
   g.fillStyle = '#5a3d26'; g.fillRect(x + 1, y + 1, 3, 7);
   g.fillStyle = '#6e4c30'; g.fillRect(x + 1, y + 1, 1, 7);
   px1(g, x + 3, y + 4, '#c9a560');
-  if (cross) { g.fillStyle = '#c0281f'; g.fillRect(x + 2, y + 1, 1, 6); g.fillRect(x + 1, y + 3, 3, 1); }
+  if (cross && THEME.quarantine) { // V36: a big cross daubed across the door and the wall round it, dripping
+    g.fillStyle = '#c0281f'; g.fillRect(x + 1, y - 2, 3, 10); g.fillRect(x - 2, y + 1, 9, 3);
+    g.fillStyle = '#e04030'; g.fillRect(x + 2, y - 2, 1, 10); g.fillRect(x - 2, y + 2, 9, 1);
+    px1(g, x - 2, y + 4, '#a01e18'); px1(g, x + 6, y + 5, '#a01e18'); px1(g, x + 1, y + 8, '#a01e18');
+  } else if (cross) { g.fillStyle = '#c0281f'; g.fillRect(x + 2, y + 1, 1, 6); g.fillRect(x + 1, y + 3, 3, 1); }
 }
 function drawStainedGlass(g, x, y) { // 4x7 arched
   g.fillStyle = '#2b2620'; g.fillRect(x, y + 1, 4, 6); g.fillRect(x + 1, y, 2, 1);

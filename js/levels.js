@@ -71,8 +71,8 @@ const THEMES = {
     sewer: false, stains: 100, puddles: 40, litter: 40, lamps: true, braziers: true,
     tint: 'rgba(170,40,40,.10)', materials: [7, 7, 1, 5], facades: ['stone', 'stone', 'brick'], holes: 0.1, boarded: 0.1, units: [32, 48] },
   pest: { ground: 'cobble', cobble: { mortar: '#1e1d18', stones: ['#46443c', '#413f37', '#4b4940', '#3c3a33', '#44423a'] }, grime: [26, 30, 14, 1.1], filth: 'rgba(16,18,8,',
-    sewer: true, stains: 280, puddles: 60, litter: 220, braziers: true, smokeRoofs: 6, crosses: 0.6,
-    tint: 'rgba(110,150,50,.08)', materials: [1, 5, 2, 3], facades: ['timber', 'stone', 'brick'], holes: 0.3, boarded: 0.45, units: [24, 32, 40] },
+    sewer: true, stains: 280, puddles: 60, litter: 220, braziers: true, smokeRoofs: 6, crosses: 0.85, quarantine: true, dead: true, miasma: true, // V36
+    tint: 'rgba(90,130,40,.12)', materials: [1, 5, 2, 3], facades: ['timber', 'stone', 'brick'], holes: 0.3, boarded: 0.45, units: [24, 32, 40] },
 };
 
 let LEVEL = LEVELS[0], THEME = THEMES.market, levelIndex = 0;
