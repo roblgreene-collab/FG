@@ -5,7 +5,7 @@
 // V10 + A6: the opening story, shown once per launch before the title screen.
 // Side-on vignettes on a 240x135 stage, scaled to fit. Any key or tap skips.
 // ---------------------------------------------------------------------------
-const STAGE_W = 480, STAGE_H = 270, CUT_END = 29.2; // the comic page (about 24 s, CUT_SHOTS below), then the title and its fanfare
+const STAGE_W = 480, STAGE_H = 270, CUT_END = 31.2; // the comic page (about 26 s, CUT_SHOTS below), then the title and its fanfare
 const stage = makeCanvas(STAGE_W, STAGE_H), sc = stage.getContext('2d');
 sc.imageSmoothingEnabled = false;
 const cut = { t: 0, parts: [], bus: null, bg: {} };
@@ -103,24 +103,32 @@ function recolourRat(src, fn) {
   for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const l = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 140; const [r, gg, b] = fn(Math.min(1.2, l)); p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
   g.putImageData(d, 0, 0); return c;
 }
-// V10 (revised): the opening story is the designer's comic, "The Rat's Revenge", laid out as a page of eight
-// panels under its title. A camera opens on the whole page, then flies from panel to panel in reading order:
+// V10 (revised): the opening story is the designer's comic, "The Rat's Revenge", laid out as a page of seven
+// panels, each with a line of narration. A camera opens on the whole page, then flies from panel to panel in reading order:
 // it eases between them with a slight pull-back (so the page shows in between) and a tilt, drifts and pushes in
 // while each panel is read, jolts on the kick and punches in on the last panel, then pulls back out to the whole
 // page before the title. Any key or tap skips.
-const COMIC = Array.from({ length: 8 }, (_, i) => { const im = new Image(); im.src = `assets/intro/panel${i + 1}.jpg`; return im; });
-const COMIC_TITLE = (() => { const im = new Image(); im.src = 'assets/intro/title.jpg'; return im; })();
-const PAGE = (() => { // the page layout in world units: three rows (3, 3 and 2 panels), a title strip above
-  const CW = 1160, CH = 860, G = 44, M = 60, TH = 110, W = M * 2 + CW * 3 + G * 2, H = M * 2 + TH + CH * 3 + G * 2, cells = [];
-  [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0.5, 2], [1.5, 2]].forEach(([c, r]) => cells.push({ x: M + c * (CW + G), y: M + TH + r * (CH + G), w: CW, h: CH }));
+const COMIC = Array.from({ length: 7 }, (_, i) => { const im = new Image(); im.src = `assets/intro/panel${i + 1}.jpg`; return im; });
+const CUT_NARRATION = [ // V10: the story, one caption per panel
+  'For as long as anyone could remember, the people of the city kicked us from their streets.',
+  'They swept us from their markets and cursed us as filth.',
+  'Down in the dark beneath the city, we gathered. Our patience was at an end.',
+  'Our king swore that the humans would pay for their cruelty. We would bring them a sickness.',
+  'And so he sent his children out through the tunnels.',
+  'We gorged on rot and filth until the plague ran in our blood.',
+  'Then we poured into the streets. Too late, the city learned its mistake.',
+];
+const PAGE = (() => { // the page layout in world units: three rows of 3, 2 and 2 panels
+  const CW = 1160, CH = 860, G = 44, M = 60, TH = 0, W = M * 2 + CW * 3 + G * 2, H = M * 2 + TH + CH * 3 + G * 2, cells = [];
+  [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [0.5, 2], [1.5, 2]].forEach(([c, r]) => cells.push({ x: M + c * (CW + G), y: M + TH + r * (CH + G), w: CW, h: CH }));
   return { W, H, M, TH, cells };
 })();
-const PANEL_HOLD = [2.0, 2.1, 1.9, 2.7, 1.8, 1.5, 1.6, 2.6];      // seconds on each panel: longer where there is more to read
-const PANEL_TILT = [-1.2, 1.0, -0.8, 0.6, -1.0, 0.8, -0.6, 1.1];   // degrees
+const PANEL_HOLD = [2.6, 2.6, 2.7, 3.1, 2.4, 2.4, 3.0];      // seconds on each panel: time to read its bubble and its caption
+const PANEL_TILT = [-1.2, 1.0, -0.8, 0.6, -1.0, 0.8, 1.1];   // degrees
 const CUT_SHOTS = (() => { // the camera's timeline: [start, duration, kind, panel]
   const out = []; let t = 0; const add = (d, kind, i) => { out.push([t, d, kind, i]); t += d; };
   add(1.1, 'page'); add(0.9, 'move', 0);
-  PANEL_HOLD.forEach((h, i) => { add(h, 'hold', i); if (i < 7) add(0.6, 'move', i + 1); });
+  PANEL_HOLD.forEach((h, i) => { add(h, 'hold', i); if (i < PANEL_HOLD.length - 1) add(0.6, 'move', i + 1); });
   add(1.0, 'out'); add(0.7, 'page');
   return out;
 })();
@@ -137,6 +145,7 @@ function paintParchment() { // aged paper at a quarter of the page's size: blotc
   g.fillStyle = v; g.fillRect(0, 0, w, h);
   return c;
 }
+const LASTP = 6; // the last panel: punched in on, and pulled back from
 const easeIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 function cutCamera(t, VW, VH) { // where the camera is at time t: centre, zoom (screen px per page unit), tilt
   const portrait = VW / VH < 1.2;
@@ -148,15 +157,37 @@ function cutCamera(t, VW, VH) { // where the camera is at time t: centre, zoom (
   if (kind === 'hold') { // read the panel: a slow push and drift, more on the big speech; a jolt on the kick; a punch on the last
     const c = on(i), e = k * (2 - k), push = i === 3 ? 0.1 : 0.05, dir = i % 2 ? -1 : 1;
     let z = c.z * (1 + push * e), x = c.x + dir * 30 * e, y = c.y - 12 * e;
-    if (i === 7) z *= 1 + 0.12 * Math.max(0, 1 - (t - s0) / 0.35) ** 2;                      // punch in
-    const jolt = i === 0 ? Math.max(0, 1 - Math.abs(t - s0 - 0.55) / 0.3) : i === 7 ? Math.max(0, 1 - (t - s0) / 0.4) : 0;
+    if (i === LASTP) z *= 1 + 0.12 * Math.max(0, 1 - (t - s0) / 0.35) ** 2;                      // punch in
+    const jolt = i === 0 ? Math.max(0, 1 - Math.abs(t - s0 - 0.55) / 0.3) : i === LASTP ? Math.max(0, 1 - (t - s0) / 0.4) : 0;
     if (jolt) { x += Math.sin(t * 90) * 14 * jolt; y += Math.cos(t * 77) * 10 * jolt; }
     return { x, y, z, r: c.r + dir * 0.004 * e };
   }
   // a move: from the last panel (or the page) to the next (or back to the page), pulling back on the way
-  const from = kind === 'move' && i > 0 ? (() => { const c = on(i - 1), dir = (i - 1) % 2 ? -1 : 1, push = i - 1 === 3 ? 0.1 : 0.05; return { x: c.x + dir * 30, y: c.y - 12, z: c.z * (1 + push), r: c.r }; })() : kind === 'out' ? (() => { const c = on(7); return { x: c.x - 30, y: c.y - 12, z: c.z * 1.05, r: c.r }; })() : page;
+  const from = kind === 'move' && i > 0 ? (() => { const c = on(i - 1), dir = (i - 1) % 2 ? -1 : 1, push = i - 1 === 3 ? 0.1 : 0.05; return { x: c.x + dir * 30, y: c.y - 12, z: c.z * (1 + push), r: c.r }; })() : kind === 'out' ? (() => { const c = on(LASTP); return { x: c.x - 30, y: c.y - 12, z: c.z * 1.05, r: c.r }; })() : page;
   const to = kind === 'out' ? page : on(i), e = easeIO(k), arc = kind === 'move' && i > 0 ? 1 - 0.22 * Math.sin(Math.PI * k) : 1;
   return { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, z: Math.exp(Math.log(from.z) + (Math.log(to.z) - Math.log(from.z)) * e) * arc, r: from.r + (to.r - from.r) * e };
+}
+// V10: the narration for the panel being read, in a comic caption box: under the panel on a phone held upright,
+// over its foot on a wider screen. It fades in once the camera has arrived and out as it leaves.
+function drawNarration(g, t, cam, VW, VH) {
+  const shot = CUT_SHOTS.find(s => s[2] === 'hold' && t >= s[0] - 0.1 && t < s[0] + s[1] + 0.2); if (!shot) return;
+  const [s0, d, , i] = shot, a = Math.min(1, (t - s0 + 0.1) / 0.35, (s0 + d + 0.2 - t) / 0.3); if (a <= 0) return;
+  const portrait = VW / VH < 1.2, fs = Math.round(Math.max(15, Math.min(21, VW * (portrait ? 0.046 : 0.024)))), pad = Math.round(fs * 0.7);
+  const bw = Math.min(VW - 28, portrait ? VW - 28 : 620), lh = Math.round(fs * 1.3);
+  g.font = `${fs}px Tiny5, 'Pixelify Sans', monospace`;
+  const words = CUT_NARRATION[i].split(' '), lines = []; let line = '';
+  for (const w of words) { const tryL = line ? line + ' ' + w : w; if (g.measureText(tryL).width > bw - pad * 2 && line) { lines.push(line); line = w; } else line = tryL; }
+  if (line) lines.push(line);
+  const bh = lines.length * lh + pad * 2 - (lh - fs), c = PAGE.cells[i], panelBottom = VH / 2 + c.h * cam.z / 2;
+  const bx = Math.round((VW - bw) / 2), by = Math.round(portrait ? Math.min(VH - bh - 20, panelBottom + 22) : VH - bh - 24);
+  g.globalAlpha = a;
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(bx + 5, by + 5, bw, bh);
+  g.fillStyle = '#16100c'; g.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
+  g.fillStyle = '#ecd9a6'; g.fillRect(bx, by, bw, bh);                                     // the yellowed caption box of a comic
+  g.fillStyle = '#d8c088'; g.fillRect(bx, by + bh - 3, bw, 3);
+  g.fillStyle = '#1c140e'; g.textBaseline = 'top'; g.textAlign = 'center';
+  lines.forEach((l, k) => g.fillText(l, VW / 2, by + pad + k * lh));
+  g.globalAlpha = 1; g.textAlign = 'left';
 }
 function drawCutscene(dt) {
   cut.t += dt;
@@ -172,16 +203,23 @@ function drawCutscene(dt) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(24, 24, PAGE.W, PAGE.H);                       // the page's shadow
   g.drawImage(parchment, 0, 0, PAGE.W, PAGE.H);
-  if (COMIC_TITLE.complete && COMIC_TITLE.naturalWidth) { g.globalCompositeOperation = 'multiply'; g.drawImage(COMIC_TITLE, PAGE.M - 10, PAGE.M - 18, 420 * 2.6, 52 * 2.6); g.globalCompositeOperation = 'source-over'; }
   PAGE.cells.forEach((c, i) => {
     const im = COMIC[i]; if (!im.complete || !im.naturalWidth) return;
     const s = Math.min(c.w / im.naturalWidth, c.h / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, x = c.x + (c.w - w) / 2, y = c.y + (c.h - h) / 2;
     g.fillStyle = '#16100c'; g.fillRect(x - 9, y - 9, w + 18, h + 18);                      // the ink border
     g.drawImage(im, x, y, w, h);
   });
+  // while a panel is read, the rest of the page dims, so the eye (and the caption) rests on it
+  const hold = CUT_SHOTS.find(s => s[2] === 'hold' && t >= s[0] && t < s[0] + s[1]);
+  if (hold) {
+    const c = PAGE.cells[hold[3]], k = Math.min(1, (t - hold[0]) / 0.3, (hold[0] + hold[1] - t) / 0.3);
+    g.fillStyle = `rgba(8,6,4,${(0.78 * k).toFixed(3)})`; g.beginPath();
+    g.rect(-PAGE.W, -PAGE.H, PAGE.W * 3, PAGE.H * 3); g.rect(c.x - 12, c.y - 12, c.w + 24, c.h + 24); g.fill('evenodd');
+  }
   g.restore();
   const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75); // vignette
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
+  drawNarration(g, t, cam, VW, VH);
   const fade = t < 0.4 ? 1 - t / 0.4 : t > TITLE_AT - 0.3 ? Math.min(1, (t - TITLE_AT + 0.3) / 0.6) : 0;  // in from black, out to the title
   if (fade > 0) { g.fillStyle = `rgba(11,9,7,${fade.toFixed(3)})`; g.fillRect(0, 0, VW, VH); }
   const capEl = $('cutCaption'); if (capEl.dataset.text) { capEl.dataset.text = ''; capEl.textContent = ''; capEl.classList.remove('show'); }
@@ -315,8 +353,8 @@ function playIntroJingle() {
   INST.pad(at(P[2]), [45, 52, 57], P[5] - P[2], V * 0.32); INST.bass(at(P[2]), 33, P[5] - P[2] - 0.1, V * 1.2);
   for (let b = P[2]; b < P[5] - 0.2; b += 0.9) { INST.kick(at(b), V * 2.4); INST.kick(at(b + 0.26), V * 1.6); }
   tune(P[3], 0.26, [['E4', 3], ['D4', 3], ['C4', 3], ['B3', 3], ['A3', 6]], 0, V * 0.6);
-  // The sickness gathers (panels 6-8): the chords climb and the bass quickens into the last panel
-  const climb = [[P[5], 'Am'], [P[6], 'F'], [P[6] + (P[7] - P[6]) / 2, 'G'], [P[7], 'E']];
+  // The sickness gathers (panels 6-7): the chords climb and the bass quickens into the last panel
+  const climb = [[P[5], 'Am'], [P[5] + (P[6] - P[5]) / 2, 'F'], [P[6], 'G'], [P[6] + (TITLE_AT - P[6]) / 2, 'E']];
   climb.forEach(([s0, c], i, arr) => {
     const end = i + 1 < arr.length ? arr[i + 1][0] : TITLE_AT;
     INST.pad(at(s0), A[c], end - s0, V * (0.25 + i * 0.05));
@@ -324,7 +362,7 @@ function playIntroJingle() {
     for (let b = s0; b < end - 0.01; b += step) INST.bass(at(b), ACT_ROOT[c] + (i === arr.length - 1 && ((b - s0) / step | 0) % 2 ? 12 : 0), step * 0.9, V * (1.4 + i * 0.2));
   });
   tune(P[5] + 0.2, 0.2, [['G4', 2], ['G4', 1], ['E4', 2], ['A4', 1], ['G4', 3], ['E4', 3]], 0, V * 0.9);
-  for (let b = P[7]; b < TITLE_AT - 0.1; b += 0.28) { INST.kick(at(b), V * 3); if (((b - P[7]) / 0.28 | 0) % 2) INST.snare(at(b), V * 1.6); }
+  for (let b = P[6]; b < TITLE_AT - 0.1; b += 0.28) { INST.kick(at(b), V * 3); if (((b - P[6]) / 0.28 | 0) % 2) INST.snare(at(b), V * 1.6); }
   const TT = TITLE_AT + 0.2;
   INST.crash(at(TT), V * 1.8);
   const E = 0.15;
