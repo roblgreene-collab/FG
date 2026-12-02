@@ -328,7 +328,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 ## 7. Change Log
 | Date | Change | Approved by |
 |------|--------|-------------|
-| 2026-12-02 | Published: the menu picture brighter and zoomed back so more of it shows, its edges feathered into a blurred copy; the menu shade lightened (V37) | Designer |
+| 2026-12-02 | Built, not yet published: the menu picture brighter and zoomed back so more of it shows, its edges feathered into a blurred copy; the menu shade lightened (V37) | Awaiting designer |
 | 2026-12-02 | Published: logo shading option A, per word over the full letter height, and the logo centred by its ink (V34); intro title larger over the last panel as it fades to black, then shrinking into the menu logo (V10); the menu background is now the comic's feast panel (V37), and the old street painting is retired (V19) | Designer |
 | 2026-12-02 | Published: the intro is now the designer's comic "The Rat's Revenge": seven high-resolution panels (numbers, the page title, the wordless rat-king panel and the fleas removed) on a comic page, with a camera flying between them and a narration caption for each panel; the title over the last panel, gliding into the menu logo; about 35 s; the jingle re-scored as music only, without sound effects; the title in the logo's lettering (V10, V12, A6); the drawn sewer and title scenes retired (V20) | Designer |
 | 2026-12-01 | Published: the Pest House look (V36): quarantine marks, the plague dead and miasma, with bigger building details; plague pits left out | Designer |
