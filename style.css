@@ -287,7 +287,10 @@ button.secondary { background: var(--ink); color: var(--parch); border: 2px soli
 #cutCaption.show { opacity: 1; }
 #cutTitle {
   position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 400 clamp(64px, 18vw, 140px)/1 var(--font-display);
-  color: var(--parch); text-shadow: 0 0 24px var(--plague), 0 0 4px var(--plague); opacity: 0; transform: scale(.94); transition: opacity 1s, transform 1.4s;
+  opacity: 0; transform: scale(.94); transition: opacity 1s, transform 1.4s;
+  /* V34: the same manuscript lettering as the title-screen logo */
+  background: linear-gradient(#f4e6c4 0 45%, #d8c49a 55%, #a88a5a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(2px 0 0 #120a14) drop-shadow(-2px 0 0 #120a14) drop-shadow(0 2px 0 #120a14) drop-shadow(0 -2px 0 #120a14) drop-shadow(5px 5px 0 #8a1e1a) drop-shadow(7px 7px 0 #120a14);
 }
 #cutTitle.show { opacity: 1; transform: none; }
 #cutLayer .skip { position: absolute; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 12px); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
