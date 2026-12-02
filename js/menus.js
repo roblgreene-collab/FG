@@ -289,7 +289,8 @@ const SCREENS = ['titleScreen', 'levelScreen', 'endScreen', 'splash', 'levelCard
 function hideScreens() { for (const id of SCREENS) $(id).hidden = true; showMenuBg(false); }
 function enterMenu() { state = 'title'; if (music.mode !== 'menu') stopMusic(); hideScreens(); setFramed(false); mini.hidden = true; stickEl.hidden = true; }
 const focusKb = el => { if (!isTouch()) el.focus(); };
-function showTitle() { enterMenu(); startMusic('menu'); renderLevelList(); showMenuBg(true); $('titleScreen').hidden = false; focusKb($('startBtn')); makeThumbs(); }
+function showTitle(quiet) { enterMenu(); if (!quiet) startMusic('menu'); // quiet: the intro's last chord is still ringing (V10)
+  renderLevelList(); showMenuBg(true); $('titleScreen').hidden = false; focusKb($('startBtn')); makeThumbs(); }
 function showLevels() {
   enterMenu(); startMusic('menu'); renderLevelList(); showMenuBg(true); $('levelScreen').hidden = false; focusKb($('playBtn')); makeThumbs();
   const on = document.querySelector('.m-card.on'); if (on) on.scrollIntoView({ block: 'center' });

@@ -285,11 +285,10 @@ button.secondary { background: var(--ink); color: var(--parch); border: 2px soli
   background: rgba(8,6,10,.55); padding: 8px 14px; width: fit-content; box-sizing: border-box;
 }
 #cutCaption.show { opacity: 1; }
-#cutTitle {
-  position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 400 clamp(64px, 18vw, 140px)/1 var(--font-display);
-  opacity: 0; transform: scale(.94); transition: opacity 1s, transform 1.4s;
-  /* V34: the same manuscript lettering as the title-screen logo */
-  background: linear-gradient(#f4e6c4 0 45%, #d8c49a 55%, #a88a5a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+#cutTitle { /* V10: the same size and lettering as the menu logo (V34), so it can glide into its place */
+  position: absolute; left: 0; right: 0; top: 30%; text-align: center; font: 400 clamp(76px, 25vw, 112px)/.82 var(--font-display);
+  opacity: 0; transform: scale(.94); transition: opacity 1s, transform 1.4s; pointer-events: none;
+  background: linear-gradient(#f4e6c4 0 45%, #d8c49a 55%, #a88a5a 100%) 0 0 / 100% .82em repeat-y; -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(2px 0 0 #120a14) drop-shadow(-2px 0 0 #120a14) drop-shadow(0 2px 0 #120a14) drop-shadow(0 -2px 0 #120a14) drop-shadow(5px 5px 0 #8a1e1a) drop-shadow(7px 7px 0 #120a14);
 }
 #cutTitle.show { opacity: 1; transform: none; }

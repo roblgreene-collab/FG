@@ -5,7 +5,7 @@
 // V10 + A6: the opening story, shown once per launch before the title screen.
 // Side-on vignettes on a 240x135 stage, scaled to fit. Any key or tap skips.
 // ---------------------------------------------------------------------------
-const STAGE_W = 480, STAGE_H = 270, CUT_END = 31.2; // the comic page (about 26 s, CUT_SHOTS below), then the title and its fanfare
+const STAGE_W = 480, STAGE_H = 270, CUT_END = 2.0 + 3.2 + 3.0 + 3.4 + 3.9 + 2.9 + 3.1 + 3.6 + 6 * 0.6 + 5.0; // the comic page (CUT_SHOTS below), the title over the last panel, then the glide into the menu
 const stage = makeCanvas(STAGE_W, STAGE_H), sc = stage.getContext('2d');
 sc.imageSmoothingEnabled = false;
 const cut = { t: 0, parts: [], bus: null, bg: {} };
@@ -123,17 +123,17 @@ const PAGE = (() => { // the page layout in world units: three rows of 3, 2 and 
   [[0, 0], [1, 0], [2, 0], [0.5, 1], [1.5, 1], [0.5, 2], [1.5, 2]].forEach(([c, r]) => cells.push({ x: M + c * (CW + G), y: M + TH + r * (CH + G), w: CW, h: CH }));
   return { W, H, M, TH, cells };
 })();
-const PANEL_HOLD = [2.6, 2.6, 2.7, 3.1, 2.4, 2.4, 3.0];      // seconds on each panel: time to read its bubble and its caption
+const PANEL_HOLD = [3.2, 3.0, 3.4, 3.9, 2.9, 3.1, 3.6];      // seconds on each panel: time to read its bubble and its caption
+const TITLE_HOLD = 5.0;                                        // the camera stays on the last panel while the title shows over it
 const PANEL_TILT = [-1.2, 1.0, -0.8, 0.6, -1.0, 0.8, 1.1];   // degrees
 const CUT_SHOTS = (() => { // the camera's timeline: [start, duration, kind, panel]
   const out = []; let t = 0; const add = (d, kind, i) => { out.push([t, d, kind, i]); t += d; };
   add(1.1, 'page'); add(0.9, 'move', 0);
-  PANEL_HOLD.forEach((h, i) => { add(h, 'hold', i); if (i < PANEL_HOLD.length - 1) add(0.6, 'move', i + 1); });
-  add(1.0, 'out'); add(0.7, 'page');
+  PANEL_HOLD.forEach((h, i) => { add(h + (i === PANEL_HOLD.length - 1 ? TITLE_HOLD : 0), 'hold', i); if (i < PANEL_HOLD.length - 1) add(0.6, 'move', i + 1); });
   return out;
 })();
 const PANEL_AT = PANEL_HOLD.map((_, i) => CUT_SHOTS.find(s => s[2] === 'hold' && s[3] === i)[0]);
-const TITLE_AT = CUT_SHOTS[CUT_SHOTS.length - 1][0] + CUT_SHOTS[CUT_SHOTS.length - 1][1];
+const TITLE_AT = PANEL_AT[PANEL_AT.length - 1] + PANEL_HOLD[PANEL_HOLD.length - 1]; // the title comes up over the last panel
 let parchment = null;
 function paintParchment() { // aged paper at a quarter of the page's size: blotches, fibres, darker edges
   const w = PAGE.W >> 2, h = PAGE.H >> 2, c = makeCanvas(w, h), g = c.getContext('2d'), rng = mulberry32(1347);
@@ -171,7 +171,7 @@ function cutCamera(t, VW, VH) { // where the camera is at time t: centre, zoom (
 // over its foot on a wider screen. It fades in once the camera has arrived and out as it leaves.
 function drawNarration(g, t, cam, VW, VH) {
   const shot = CUT_SHOTS.find(s => s[2] === 'hold' && t >= s[0] - 0.1 && t < s[0] + s[1] + 0.2); if (!shot) return;
-  const [s0, d, , i] = shot, a = Math.min(1, (t - s0 + 0.1) / 0.35, (s0 + d + 0.2 - t) / 0.3); if (a <= 0) return;
+  const [s0, d0, , i] = shot, d = Math.min(d0, TITLE_AT - s0 - 0.2), a = Math.min(1, (t - s0 + 0.1) / 0.35, (s0 + d + 0.2 - t) / 0.3); if (a <= 0) return;
   const portrait = VW / VH < 1.2, fs = Math.round(Math.max(15, Math.min(21, VW * (portrait ? 0.046 : 0.024)))), pad = Math.round(fs * 0.7);
   const bw = Math.min(VW - 28, portrait ? VW - 28 : 620), lh = Math.round(fs * 1.3);
   g.font = `${fs}px Tiny5, 'Pixelify Sans', monospace`;
@@ -197,7 +197,7 @@ function drawCutscene(dt) {
   const g = cc.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0b0907'; g.fillRect(0, 0, VW, VH);
   if (!parchment) parchment = paintParchment();
-  const cam = cutCamera(Math.min(t, TITLE_AT), VW, VH);
+  const cam = cutCamera(Math.min(t, CUT_END - 0.01), VW, VH);
   g.save();
   g.translate(VW / 2, VH / 2); g.rotate(cam.r); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -220,10 +220,10 @@ function drawCutscene(dt) {
   const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75); // vignette
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
   drawNarration(g, t, cam, VW, VH);
-  const fade = t < 0.4 ? 1 - t / 0.4 : t > TITLE_AT - 0.3 ? Math.min(1, (t - TITLE_AT + 0.3) / 0.6) : 0;  // in from black, out to the title
+  const fade = t < 0.4 ? 1 - t / 0.4 : t > TITLE_AT ? Math.min(0.6, (t - TITLE_AT) / 0.8 * 0.6) : 0; // in from black; the last panel darkens under the title
   if (fade > 0) { g.fillStyle = `rgba(11,9,7,${fade.toFixed(3)})`; g.fillRect(0, 0, VW, VH); }
   const capEl = $('cutCaption'); if (capEl.dataset.text) { capEl.dataset.text = ''; capEl.textContent = ''; capEl.classList.remove('show'); }
-  $('cutTitle').classList.toggle('show', t > TITLE_AT + 0.3 && t < CUT_END - 0.4);
+  $('cutTitle').classList.toggle('show', t > TITLE_AT + 0.2);
   if (t >= CUT_END) endCutscene();
 }
 
@@ -320,9 +320,23 @@ function beginCutscene() {
 function endCutscene(skipped) {
   if (state !== 'cutscene') return;
   if (skipped && cut.bus) { const t = actx.currentTime; cut.bus.gain.cancelScheduledValues(t); cut.bus.gain.setValueAtTime(cut.bus.gain.value, t); cut.bus.gain.linearRampToValueAtTime(0, t + 0.3); }
-  const bus = cut.bus; cut.bus = null; setTimeout(() => bus && bus.disconnect(), 400);
-  $('cutLayer').hidden = true; $('cutCaption').textContent = ''; $('cutCaption').dataset.text = ''; $('cutTitle').classList.remove('show');
-  showTitle();
+  const bus = cut.bus; cut.bus = null; setTimeout(() => bus && bus.disconnect(), skipped ? 400 : 4000); // let the last chord ring
+  $('cutCaption').textContent = ''; $('cutCaption').dataset.text = '';
+  const layer = $('cutLayer'), title = $('cutTitle'), cv = $('cutCanvas');
+  if (skipped || !title.classList.contains('show')) { layer.hidden = true; title.classList.remove('show'); showTitle(); return; }
+  // V10: the intro's title glides up into the menu's logo while the comic fades away to reveal the title screen
+  showTitle(true);
+  const logo = document.querySelector('.m-logo'); logo.style.visibility = 'hidden';
+  const a = title.getBoundingClientRect(), b = logo.getBoundingClientRect();
+  layer.style.background = 'transparent'; cv.style.transition = 'opacity .9s'; cv.style.opacity = '0';
+  title.style.transition = 'transform 1.1s cubic-bezier(.45,0,.25,1)';
+  title.style.transform = `translate(${(b.left + b.width / 2) - (a.left + a.width / 2)}px, ${b.top - a.top}px)`;
+  setTimeout(() => {
+    logo.style.visibility = ''; layer.hidden = true; title.classList.remove('show');
+    title.style.transition = 'none'; title.style.transform = ''; cv.style.transition = ''; cv.style.opacity = ''; layer.style.background = '';
+    requestAnimationFrame(() => { title.style.transition = ''; });
+    startMusic('menu'); // after the intro's last chord
+  }, 1150);
 }
 
 // A6: the intro jingle, scored to the cutscene's timeline (seconds from its start).
