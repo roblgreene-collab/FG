@@ -2,107 +2,12 @@
 'use strict';
 
 // ---------------------------------------------------------------------------
-// V10 + A6: the opening story, shown once per launch before the title screen.
-// Side-on vignettes on a 240x135 stage, scaled to fit. Any key or tap skips.
+// V10 + A6: the opening story, shown once per launch before the title screen: the designer's comic (below).
 // ---------------------------------------------------------------------------
-const STAGE_W = 480, STAGE_H = 270, CUT_END = 2.0 + 3.2 + 3.0 + 3.4 + 3.9 + 2.9 + 3.1 + 3.6 + 6 * 0.6 + 5.0; // the comic page (CUT_SHOTS below), the title over the last panel, then the glide into the menu
-const stage = makeCanvas(STAGE_W, STAGE_H), sc = stage.getContext('2d');
-sc.imageSmoothingEnabled = false;
+const CUT_END = 2.0 + 3.2 + 3.0 + 3.4 + 3.9 + 2.9 + 3.1 + 3.6 + 6 * 0.6 + 5.0; // the comic page (CUT_SHOTS below), the title over the last panel, then the glide into the menu
 const cut = { t: 0, parts: [], bus: null, bg: {} };
-
 const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
-const span = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-function linePx(g, x0, y0, x1, y1, col) {
-  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
-  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-  let err = dx + dy; g.fillStyle = col;
-  for (;;) { g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
-}
 
-// ---- V10/V13 hi-res cutscene art: shared shape helpers ---------------------
-function ell(g, cx, cy, rx, ry, col) { // pixel-quantised filled ellipse
-  g.fillStyle = col;
-  const R = Math.ceil(ry);
-  for (let y = -R; y <= R; y++) {
-    const k = 1 - (y * y) / (ry * ry); if (k < 0) continue;
-    const w = Math.round(rx * Math.sqrt(k));
-    g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1);
-  }
-}
-function thick(g, x0, y0, x1, y1, w, col) { // a limb: a line of squares
-  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
-  g.fillStyle = col;
-  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; g.fillRect(Math.round(x - w / 2), Math.round(y - w / 2), w, w); }
-}
-function edge(g, pts, col, closed = true) { for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; linePx(g, a[0], a[1], b[0], b[1], col); } }
-
-// V18: the opening story is drawn like a bright storybook pixel painting: flat colour with one
-// A brown street rat, side on (~44x20). Origin at its feet; dir 1 faces right.
-// V19: the first scene is the designer's painted street (assets/intro-street.jpg), shown as it is.
-// The townsfolk stay put; only the rat moves, scurrying between them, shooed and kicked away.
-const STREET_IMG = { img: new Image(), bg: null, rat: null, k: STAGE_W / 1408, y0: (STAGE_H - 768 * STAGE_W / 1408) / 2 };
-STREET_IMG.img.src = 'assets/intro-street.jpg';
-Promise.all([STREET_IMG.img.decode?.(), document.fonts?.load('600 12px "Pixelify Sans"')]).then(prepStreetImage).catch(() => {});
-function prepStreetImage() {
-  const im = STREET_IMG.img;
-  if (!im.naturalWidth) return;
-  // the backdrop, with the painted rat covered by a patch of flagstones from further along the street
-  const bg = makeCanvas(1408, 768), g = bg.getContext('2d');
-  g.drawImage(im, 0, 0); g.drawImage(im, 300, 683, 120, 62, 870, 683, 120, 62);
-  paintTavernSign(g);
-  STREET_IMG.bg = bg;
-  // the painted rat itself, cut out from the pavement, becomes the rat we animate
-  try {
-    const r = makeCanvas(116, 62), rg = r.getContext('2d');
-    rg.drawImage(im, 872, 684, 116, 62, 0, 0, 116, 62);
-    const d = rg.getImageData(0, 0, 116, 62), p = d.data;
-    for (let i = 0; i < p.length; i += 4) { // keep the brown fur and dark outline; drop pale or grey-blue pavement
-      const l = 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
-      if (l > 125 || (p[i + 2] >= p[i] - 4 && l > 66)) p[i + 3] = 0;
-    }
-    rg.putImageData(d, 0, 0);
-    STREET_IMG.rat = r;
-  } catch (e) { STREET_IMG.rat = null; } // pixels unreadable (e.g. opened from a file): the drawn rat stands in
-}
-// The painting's tavern sign is repainted to read THE RAT & CROWN: the old lettering is covered with
-// the board's green, then chunky cream capitals are drawn on, sheared to follow the sign's slant.
-function paintTavernSign(g) {
-  const SLOPE = 0.2;
-  g.fillStyle = '#45603b';
-  g.beginPath(); g.moveTo(199, 126); g.lineTo(534, 193); g.lineTo(536, 229); g.lineTo(199, 181); g.closePath(); g.fill();
-  const t = makeCanvas(140, 20), tg = t.getContext('2d');
-  tg.font = '600 11px "Pixelify Sans", ui-monospace, monospace'; tg.textBaseline = 'top'; tg.fillStyle = '#dccb92';
-  const text = 'THE RAT & CROWN', w = Math.ceil(tg.measureText(text).width); tg.fillText(text, 1, 2);
-  const d = tg.getImageData(0, 0, 140, 20); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 100 ? 255 : 0; tg.putImageData(d, 0, 0); // hard pixel edges
-  const f = w * 3 <= 322 ? 3 : 2, cx = 369, x0 = Math.round(cx - (w * f) / 2);
-  g.save(); g.imageSmoothingEnabled = false; g.setTransform(1, SLOPE, 0, 1, 0, 0);
-  g.drawImage(t, 0, 0, w + 2, 20, x0, Math.round(183 - SLOPE * cx - 7 * f), (w + 2) * f, 20 * f); // centred on the board
-  g.restore();
-}
-// V20: the sewer is painted to match the street painting: drawn on a coarse 352x192 grid (one cell =
-// The street at night for the title, its windows about to glow plague-purple.
-function paintNightStreet(bg) {
-  const c = makeCanvas(1408, 768), g = c.getContext('2d');
-  g.drawImage(bg, 0, 0);
-  g.globalCompositeOperation = 'multiply';
-  g.fillStyle = '#3c3266'; g.fillRect(0, 0, 1408, 768);
-  const sky = g.createLinearGradient(0, 0, 0, 768); sky.addColorStop(0, '#7a6aa0'); sky.addColorStop(1, '#c8c0e0');
-  g.fillStyle = sky; g.fillRect(0, 0, 1408, 768);
-  g.globalCompositeOperation = 'source-over';
-  return c;
-}
-const NIGHT_GLOWS = [ // windows, the tavern door and the lantern, in the painting's pixels
-  [40, 300, 60], [290, 60, 50], [520, 60, 50], [245, 380, 70], [480, 340, 70], [700, 230, 40], [785, 215, 40], [870, 200, 40],
-  [1020, 280, 35], [1075, 260, 30], [1160, 160, 45], [1300, 120, 50], [1290, 330, 50],
-];
-
-// Rats in every scene use the rat from the painting: brown, plague-purple, or the near-black Rat King.
-function recolourRat(src, fn) {
-  const c = makeCanvas(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const l = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 140; const [r, gg, b] = fn(Math.min(1.2, l)); p[i] = r; p[i + 1] = gg; p[i + 2] = b; }
-  g.putImageData(d, 0, 0); return c;
-}
 // V10 (revised): the opening story is the designer's comic, "The Rat's Revenge", laid out as a page of seven
 // panels, each with a line of narration. A camera opens on the whole page, then flies from panel to panel in reading order:
 // it eases between them with a slight pull-back (so the page shows in between) and a tilt, drifts and pushes in

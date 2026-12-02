@@ -5,6 +5,15 @@
 // Art: everything is drawn as pixels into small canvases.
 // ---------------------------------------------------------------------------
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function ell(g, cx, cy, rx, ry, col) { // pixel-quantised filled ellipse (flames, js/levels.js)
+  g.fillStyle = col;
+  const R = Math.ceil(ry);
+  for (let y = -R; y <= R; y++) {
+    const k = 1 - (y * y) / (ry * ry); if (k < 0) continue;
+    const w = Math.round(rx * Math.sqrt(k));
+    g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1);
+  }
+}
 function disc(ctx, cx, cy, r, col) {
   ctx.fillStyle = col;
   for (let y = -r; y <= r; y++) {

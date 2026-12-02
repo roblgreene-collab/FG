@@ -209,22 +209,18 @@ function fillPxIcons(root = document) { root.querySelectorAll('i[data-px]').forE
 fillPxIcons();
 const coinImg = sz => `<img src="${UI_ICON_URL.pp}" alt="" style="width:${sz}px;height:${sz}px;image-rendering:pixelated">`;
 
-// The menus sit over the painted street at night (the same art as the end of the opening story).
-const menuBg = $('menuBg');
+// V37: the menus sit over the comic's panel of the rats feasting on the city's rubbish (the intro's sixth panel).
+const menuBg = $('menuBg'), MENU_ART = COMIC[5];
 function drawMenuBg() {
-  const S = STREET_IMG;
-  if (!S.bg && S.img.complete && S.img.naturalWidth) prepStreetImage();
-  if (S.bg && !S.night) S.night = paintNightStreet(S.bg);
-  const src = S.night || (S.img.naturalWidth ? S.img : null);
   const W = window.innerWidth, H = window.innerHeight;
   if (menuBg.width !== W || menuBg.height !== H) { menuBg.width = W; menuBg.height = H; }
   const g = menuBg.getContext('2d'); g.fillStyle = '#0b0710'; g.fillRect(0, 0, W, H);
-  if (!src) return;
-  const k = Math.max(W / 1408, H / 768), w = 1408 * k, h = 768 * k;
+  if (!MENU_ART.complete || !MENU_ART.naturalWidth) return;
+  const iw = MENU_ART.naturalWidth, ih = MENU_ART.naturalHeight, k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(src, Math.round((W - w) * 0.42), Math.round((H - h) / 2), w, h);
+  g.drawImage(MENU_ART, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h); // cover the screen, centred on the heap
 }
-STREET_IMG.img.addEventListener('load', () => { if (!menuBg.hidden) setTimeout(drawMenuBg, 50); });
+MENU_ART.addEventListener('load', () => { if (!menuBg.hidden) setTimeout(drawMenuBg, 50); });
 function showMenuBg(on) { menuBg.hidden = !on; $('menuBgShade').hidden = !on; if (on) drawMenuBg(); }
 
 // District thumbnails: a crop of each district's map around the well, made a few at a time and kept on this device.
