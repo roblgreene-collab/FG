@@ -285,13 +285,12 @@ button.secondary { background: var(--ink); color: var(--parch); border: 2px soli
   background: rgba(8,6,10,.55); padding: 8px 14px; width: fit-content; box-sizing: border-box;
 }
 #cutCaption.show { opacity: 1; }
-#cutTitle { /* V10: the same size and lettering as the menu logo (V34), so it can glide into its place */
-  position: absolute; left: 0; right: 0; top: 30%; text-align: center; font: 400 clamp(76px, 25vw, 112px)/.82 var(--font-display);
-  opacity: 0; transform: scale(.94); transition: opacity 1s, transform 1.4s; pointer-events: none;
-  background: linear-gradient(#f4e6c4 0 45%, #d8c49a 55%, #a88a5a 100%) 0 0 / 100% .82em repeat-y; -webkit-background-clip: text; background-clip: text; color: transparent;
+#cutTitle { /* V10: the menu logo's lettering (V34), shown larger over the last panel, then shrunk and glided into the logo's place */
+  position: absolute; left: 0; right: 0; top: 50%; margin-top: -.82em; text-align: center; font: 400 clamp(76px, 25vw, 112px)/.82 var(--font-display); color: transparent;
+  opacity: 0; transform: scale(1.2); transition: opacity 1.2s, transform 1.6s ease-out; pointer-events: none;
   filter: drop-shadow(2px 0 0 #120a14) drop-shadow(-2px 0 0 #120a14) drop-shadow(0 2px 0 #120a14) drop-shadow(0 -2px 0 #120a14) drop-shadow(5px 5px 0 #8a1e1a) drop-shadow(7px 7px 0 #120a14);
 }
-#cutTitle.show { opacity: 1; transform: none; }
+#cutTitle.show { opacity: 1; transform: scale(1.35); }
 #cutLayer .skip { position: absolute; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 12px); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .splashBtn { animation: none; } #cutCaption, #cutTitle { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .hunters.urgent { animation: none; } }
@@ -307,21 +306,25 @@ button.secondary { background: var(--ink); color: var(--parch); border: 2px soli
 .m-gap { flex: 1; }
 .m-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; background: rgba(18,12,10,.85); border: 2px solid #a08a64; box-shadow: inset 0 0 0 1px rgba(192,92,255,.35); font-size: 15px; font-weight: 600; color: #e8c8ff; font-variant-numeric: tabular-nums; }
 .m-chip img { width: 18px; height: 18px; image-rendering: pixelated; }
-.m-logo { font-family: var(--font-display); font-size: clamp(76px, 25vw, 112px); line-height: .82; text-align: center; margin: 0; font-weight: 400;
-  /* V34: illuminated-manuscript style: parchment letters (shaded per line), a thin dark outline and a red rubric shadow.
-     It floats gently (the shadow deepening and a faint glow swelling as it rises), and every few seconds a glint of
-     candlelight sweeps across the letters like gold leaf. Still for players who ask for reduced motion. */
-  background-image: linear-gradient(105deg, transparent 38%, rgba(255,196,110,.95) 45%, #ffffff 50%, rgba(255,196,110,.95) 55%, transparent 62%), linear-gradient(#f4e6c4 0 45%, #d8c49a 55%, #a88a5a 100%);
-  background-size: 250% 100%, 100% .82em; background-repeat: no-repeat, repeat-y; background-position: 160% 0, 0 0;
-  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+.m-logo { font-family: var(--font-display); font-size: clamp(76px, 25vw, 112px); line-height: .82; text-align: center; margin: 0; font-weight: 400; color: transparent;
+  /* V34: illuminated-manuscript lettering: each word shaded smoothly from pale cream to soft gold over its full height
+     (tails included), a thin dark outline and a red rubric shadow. It floats gently (the shadow deepening and a faint glow
+     swelling as it rises), and every few seconds a glint of candlelight sweeps across the letters. Still for reduced motion. */
   filter: drop-shadow(2px 0 0 #120a14) drop-shadow(-2px 0 0 #120a14) drop-shadow(0 2px 0 #120a14) drop-shadow(0 -2px 0 #120a14) drop-shadow(5px 5px 0 #8a1e1a) drop-shadow(7px 7px 0 #120a14);
-  animation: logoFloat 4s ease-in-out infinite, logoShadow 4s ease-in-out infinite, logoGlint 5s ease-in-out infinite; }
+  animation: logoFloat 4s ease-in-out infinite, logoShadow 4s ease-in-out infinite; }
+.m-logo span, #cutTitle span { /* one shading per word, spanning its whole height (the padding takes in the blackletter tails) */
+  display: block; position: relative; padding: .06em 0 .2em; margin: -.06em 0 -.2em; color: transparent;
+  background: linear-gradient(#fbf0d4 0%, #efdcae 55%, #d9b97a 100%); -webkit-background-clip: text; background-clip: text; }
+.m-logo span {
+  background-image: linear-gradient(105deg, transparent 38%, rgba(255,196,110,.95) 45%, #ffffff 50%, rgba(255,196,110,.95) 55%, transparent 62%), linear-gradient(#fbf0d4 0%, #efdcae 55%, #d9b97a 100%);
+  background-size: 250% 100%, 100% 100%; background-repeat: no-repeat; background-position: 160% 0, 0 0;
+  animation: logoGlint 5s ease-in-out infinite; }
 @keyframes logoFloat { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
 @keyframes logoShadow {
   0%, 100% { filter: drop-shadow(2px 0 0 #120a14) drop-shadow(-2px 0 0 #120a14) drop-shadow(0 2px 0 #120a14) drop-shadow(0 -2px 0 #120a14) drop-shadow(5px 5px 0 #8a1e1a) drop-shadow(7px 7px 0 #120a14) }
   50% { filter: drop-shadow(2px 0 0 #120a14) drop-shadow(-2px 0 0 #120a14) drop-shadow(0 2px 0 #120a14) drop-shadow(0 -2px 0 #120a14) drop-shadow(7px 7px 0 #8a1e1a) drop-shadow(9px 9px 0 #120a14) drop-shadow(0 0 14px rgba(192,92,255,.45)) } }
 @keyframes logoGlint { 0%, 55% { background-position: 160% 0, 0 0 } 100% { background-position: -60% 0, 0 0 } }
-@media (prefers-reduced-motion: reduce) { .m-logo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .m-logo, .m-logo span { animation: none; } }
 .m-tag { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--plague); text-align: center; margin-top: 10px; }
 .m-panel { position: relative; border: 3px solid var(--edge); outline: 2px solid #000; box-shadow: inset 0 0 0 2px #0b0806, inset 0 0 0 3px rgba(192,92,255,.32), 6px 6px 0 rgba(0,0,0,.5);
   background: linear-gradient(#a08a64, #a08a64) left 5px top 5px / 4px 4px no-repeat, linear-gradient(#a08a64, #a08a64) right 5px top 5px / 4px 4px no-repeat, linear-gradient(#a08a64, #a08a64) left 5px bottom 5px / 4px 4px no-repeat, linear-gradient(#a08a64, #a08a64) right 5px bottom 5px / 4px 4px no-repeat, repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px), var(--panel); }

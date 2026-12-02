@@ -220,9 +220,10 @@ function drawCutscene(dt) {
   const v = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75); // vignette
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = v; g.fillRect(0, 0, VW, VH);
   drawNarration(g, t, cam, VW, VH);
-  const fade = t < 0.4 ? 1 - t / 0.4 : t > TITLE_AT ? Math.min(0.6, (t - TITLE_AT) / 0.8 * 0.6) : 0; // in from black; the last panel darkens under the title
+  const fade = t < 0.4 ? 1 - t / 0.4 : t > TITLE_AT ? Math.min(1, (t - TITLE_AT) / 1.4) : 0; // in from black; the last panel fades away as the title appears
   if (fade > 0) { g.fillStyle = `rgba(11,9,7,${fade.toFixed(3)})`; g.fillRect(0, 0, VW, VH); }
   const capEl = $('cutCaption'); if (capEl.dataset.text) { capEl.dataset.text = ''; capEl.textContent = ''; capEl.classList.remove('show'); }
+  if (t > TITLE_AT + 0.2 && !$('cutTitle').classList.contains('show')) centreInk();
   $('cutTitle').classList.toggle('show', t > TITLE_AT + 0.2);
   if (t >= CUT_END) endCutscene();
 }
@@ -329,14 +330,14 @@ function endCutscene(skipped) {
   const logo = document.querySelector('.m-logo'); logo.style.visibility = 'hidden';
   const a = title.getBoundingClientRect(), b = logo.getBoundingClientRect();
   layer.style.background = 'transparent'; cv.style.transition = 'opacity .9s'; cv.style.opacity = '0';
-  title.style.transition = 'transform 1.1s cubic-bezier(.45,0,.25,1)';
-  title.style.transform = `translate(${(b.left + b.width / 2) - (a.left + a.width / 2)}px, ${b.top - a.top}px)`;
+  title.style.transition = 'transform 1.2s cubic-bezier(.45,0,.25,1)'; // shrinks from its larger intro size to the logo's as it glides
+  title.style.transform = `translate(${(b.left + b.width / 2) - (a.left + a.width / 2)}px, ${(b.top + b.height / 2) - (a.top + a.height / 2)}px) scale(1)`;
   setTimeout(() => {
     logo.style.visibility = ''; layer.hidden = true; title.classList.remove('show');
     title.style.transition = 'none'; title.style.transform = ''; cv.style.transition = ''; cv.style.opacity = ''; layer.style.background = '';
     requestAnimationFrame(() => { title.style.transition = ''; });
     startMusic('menu'); // after the intro's last chord
-  }, 1150);
+  }, 1250);
 }
 
 // A6: the intro jingle, scored to the cutscene's timeline (seconds from its start).

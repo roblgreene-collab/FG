@@ -289,6 +289,20 @@ const SCREENS = ['titleScreen', 'levelScreen', 'endScreen', 'splash', 'levelCard
 function hideScreens() { for (const id of SCREENS) $(id).hidden = true; showMenuBg(false); }
 function enterMenu() { state = 'title'; if (music.mode !== 'menu') stopMusic(); hideScreens(); setFramed(false); mini.hidden = true; stickEl.hidden = true; }
 const focusKb = el => { if (!isTouch()) el.focus(); };
+// V34: centre each word of the logo (and the intro's title) by its ink rather than its text box: blackletter capitals
+// hang out to the left and the red shadow falls to the right, so a plain centred line looks a few pixels off.
+function centreInk() {
+  const c = centreInk.g || (centreInk.g = document.createElement('canvas').getContext('2d'));
+  for (const el of [document.querySelector('.m-logo'), $('cutTitle')]) {
+    if (!el) continue;
+    const cs = getComputedStyle(el); c.font = `${cs.fontSize} ${cs.fontFamily}`;
+    el.querySelectorAll('span').forEach(sp => {
+      const m = c.measureText(sp.textContent), ink = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      sp.style.left = Math.round(m.width / 2 - ink - 3) + 'px'; // the 3 px balances the shadow
+    });
+  }
+}
+document.fonts?.ready.then(centreInk); window.addEventListener('resize', centreInk);
 function showTitle(quiet) { enterMenu(); if (!quiet) startMusic('menu'); // quiet: the intro's last chord is still ringing (V10)
   renderLevelList(); showMenuBg(true); $('titleScreen').hidden = false; focusKb($('startBtn')); makeThumbs(); }
 function showLevels() {
