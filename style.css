@@ -297,7 +297,7 @@ button.secondary { background: var(--ink); color: var(--parch); border: 2px soli
 @media (prefers-reduced-motion: reduce) { .swarm.low .count { animation: none; } #pctFill { transition: none; } }
 /* V21: menus. Few words, big buttons, icon badges; every panel framed like the HUD bars. */
 #menuBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; background: #0b0710; }
-#menuBgShade { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 28%, rgba(140,60,210,.30), transparent 60%), linear-gradient(rgba(20,8,30,.25), rgba(8,4,12,.9) 80%); }
+#menuBgShade { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 28%, rgba(140,60,210,.30), transparent 60%), linear-gradient(rgba(20,8,30,.1), rgba(8,4,12,.62) 85%); } /* V37: lighter, so the picture shows */
 .m-screen { display: flex !important; flex-direction: column; align-items: stretch; justify-content: flex-start; place-items: initial; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 16px); background: transparent; }
 .m-screen[hidden] { display: none !important; }
 .m-wrap { width: 100%; max-width: 26rem; margin: 0 auto; flex: 1; display: flex; flex-direction: column; min-height: 0; }

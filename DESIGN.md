@@ -127,7 +127,7 @@ Status: **Locked** (agreed, must be honored), **Draft** (being tried out), **Pro
 | V34 | **Logo** (chosen from samples, option C). "Plague Rat" keeps its blackletter face, now as an illuminated-manuscript title: each word shaded smoothly from pale cream at the top to soft gold at the base, over its full height including the blackletter tails (option A; the earlier shading turned muddy brown, banded and restarted on the tails), a thin dark outline and a red rubric drop shadow. Each word is centred by its ink, not its text box, allowing for the shadow, so it sits truly central. On the title screen it floats gently (up 5 px and back over 4 s, its red shadow deepening and a faint purple glow swelling as it rises), and every 5 s a glint of candlelight sweeps across the letters like gold leaf (chosen from animation samples: A + B). It stays still for players whose device asks for reduced motion. | Draft |
 | V35 | **UI font** (chosen from samples). The standard text uses **Tiny5**, a square-cornered pixel font, instead of Pixelify Sans (which stays as a fallback). Headings keep Jacquard 12. | Draft |
 | V36 | **The Pest House look** (chosen from mock-ups: all three sets, without plague pits). A district under quarantine, so it can't be mistaken for any other. *Quarantine:* big red crosses daubed across most doors, boarded windows nailed across with an X of planks, yellow plague flags on long poles over the streets, posted orders with a red cross nailed to the walls, wooden barriers with red bands along the streets. *The plague dead:* shrouded bodies laid out in front of the houses for collection, quicklime scattered over them, dead-carts piled with bodies parked at the kerb. *Miasma:* sickly green fog drifting slowly through the streets during play, a green tint, only dead trees, crows on the roofs and streets. All scenery: nothing blocks movement. Drawn with their own random sequence, so the map's layout is unchanged. | Draft |
-| V37 | **Menu background.** The title and district screens sit over the comic's panel of the rats feasting on the city's rubbish (the intro's sixth panel), scaled to cover the screen and centred on the heap, under the existing purple shade. | Draft |
+| V37 | **Menu background.** The title and district screens sit over the comic's panel of the rats feasting on the city's rubbish (the intro's sixth panel). It is shown at `menuArtZoom` (78%) of the size that would cover the screen, so more of the feast is in view, a touch brightened, its edges feathered into a blurred, darker copy of the same picture that fills the rest of the screen. A light purple shade sits over it (lighter than before, so the picture shows). | Draft |
 
 ## 3b. Audio
 | ID | Rule | Status |
@@ -296,6 +296,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 | `pomanderFlight` / `cloudRadius` / `cloudTime` | 1.2 s / 15 px / 4 s | Telegraph time; smoke reach; how long it lingers (B3) |
 | `bossBreathTime` | 2 s | His attack window after each throw (B4) |
 | `bossSummons` | 28, 34 | Hunters he rings for after his first and second bites (B6) |
+| `menuArtZoom` | 0.78 | Size of the menu picture, as a share of the size that would cover the screen (V37) |
 | `menuMusicEighth` | 0.26 s | Tempo of the menu theme (A16) |
 | `bossMusicEighth` | 0.15 s | Tempo of his theme (A14) |
 | `gateCycle` / `gateWarn` / `gateShut` | 7 s / 3.6 s / 4.2 s | Gate cycle: up until `gateWarn`, dropping until `gateShut`, then shut (R19) |
@@ -327,6 +328,7 @@ All live in the `CONFIG` object in `js/config.js`. Tuning these never changes a 
 ## 7. Change Log
 | Date | Change | Approved by |
 |------|--------|-------------|
+| 2026-12-02 | Published: the menu picture brighter and zoomed back so more of it shows, its edges feathered into a blurred copy; the menu shade lightened (V37) | Designer |
 | 2026-12-02 | Published: logo shading option A, per word over the full letter height, and the logo centred by its ink (V34); intro title larger over the last panel as it fades to black, then shrinking into the menu logo (V10); the menu background is now the comic's feast panel (V37), and the old street painting is retired (V19) | Designer |
 | 2026-12-02 | Published: the intro is now the designer's comic "The Rat's Revenge": seven high-resolution panels (numbers, the page title, the wordless rat-king panel and the fleas removed) on a comic page, with a camera flying between them and a narration caption for each panel; the title over the last panel, gliding into the menu logo; about 35 s; the jingle re-scored as music only, without sound effects; the title in the logo's lettering (V10, V12, A6); the drawn sewer and title scenes retired (V20) | Designer |
 | 2026-12-01 | Published: the Pest House look (V36): quarantine marks, the plague dead and miasma, with bigger building details; plague pits left out | Designer |

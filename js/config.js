@@ -19,6 +19,7 @@ const CONFIG = {
   infectedSpeedMult: 0.6,  // R8: infected townsfolk move slower
   musicEighth: 0.17,       // A3: seconds per eighth note at the calmest tier (lower = faster tune)
   musicVolume: 0.03,       // A3: overall music level (each part is scaled from this)
+  menuArtZoom: 0.78,       // V37: the menu picture's size, as a share of the size that would cover the screen
   menuMusicEighth: 0.26,    // A16: seconds per eighth note in the menu theme
   bossMusicEighth: 0.15,   // A14: seconds per eighth note in the Plague Doctor's theme
   infectRadius: 7,         // R3: px distance that counts as touching

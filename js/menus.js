@@ -216,9 +216,20 @@ function drawMenuBg() {
   if (menuBg.width !== W || menuBg.height !== H) { menuBg.width = W; menuBg.height = H; }
   const g = menuBg.getContext('2d'); g.fillStyle = '#0b0710'; g.fillRect(0, 0, W, H);
   if (!MENU_ART.complete || !MENU_ART.naturalWidth) return;
-  const iw = MENU_ART.naturalWidth, ih = MENU_ART.naturalHeight, k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;
+  const iw = MENU_ART.naturalWidth, ih = MENU_ART.naturalHeight, cover = Math.max(W / iw, H / ih);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(MENU_ART, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h); // cover the screen, centred on the heap
+  // behind: the same picture covering the screen, blurred and darker, so there are no bars round the main one
+  g.filter = 'blur(10px) brightness(.5)'; g.drawImage(MENU_ART, (W - iw * cover) / 2 - 20, (H - ih * cover) / 2 - 20, iw * cover + 40, ih * cover + 40); g.filter = 'none';
+  // in front: the picture zoomed back a little (more of the feast in view), a touch brighter, its edges feathered away
+  const k = cover * CONFIG.menuArtZoom, w = Math.round(iw * k), h = Math.round(ih * k), f = Math.round(Math.min(w, h) * 0.12);
+  const c = makeCanvas(w, h), cg = c.getContext('2d');
+  cg.filter = 'brightness(1.12)'; cg.drawImage(MENU_ART, 0, 0, w, h); cg.filter = 'none';
+  cg.globalCompositeOperation = 'destination-in';
+  const gy = cg.createLinearGradient(0, 0, 0, h); gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(f / h, '#000'); gy.addColorStop(1 - f / h, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+  cg.fillStyle = gy; cg.fillRect(0, 0, w, h);
+  const gx = cg.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(f / w, '#000'); gx.addColorStop(1 - f / w, '#000'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+  cg.fillStyle = gx; cg.fillRect(0, 0, w, h);
+  g.drawImage(c, Math.round((W - w) / 2), Math.round((H - h) / 2));
 }
 MENU_ART.addEventListener('load', () => { if (!menuBg.hidden) setTimeout(drawMenuBg, 50); });
 function showMenuBg(on) { menuBg.hidden = !on; $('menuBgShade').hidden = !on; if (on) drawMenuBg(); }
